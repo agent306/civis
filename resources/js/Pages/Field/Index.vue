@@ -3,7 +3,6 @@ import { Head, usePage } from '@inertiajs/vue3';
 import { ref, onMounted, onUnmounted } from 'vue';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import LeafletMap from '@/Components/LeafletMap.vue';
-import PrivacyLayer from '@/Components/PrivacyLayer.vue';
 import VoterInteractionModal from '@/Components/VoterInteractionModal.vue';
 import { usePrivacyStore } from '@/stores/privacy';
 import { maskName, maskID, maskPhone } from '@/utils/masker';
@@ -82,10 +81,7 @@ async function onMapTap(latlng: { lat: number; lng: number }) {
             // Clear existing markers and render new ones
             mapRef.value?.clearMarkers();
             mapRef.value?.setMarkers(data.addresses);
-            mapRef.value?.showRadius(latlng.lat, latlng.lng, data.radius);
-
-            // Zoom into the tapped area
-            mapRef.value?.flyTo(latlng.lat, latlng.lng, 18);
+            mapRef.value?.showRadius(latlng.lat, latlng.lng, data.radius / 6);
         }
     } finally {
         loadingNearby.value = false;
@@ -101,10 +97,10 @@ async function onBuildingTap(address: Address) {
             headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
         });
         if (response.ok) {
-            selectedBuilding.value = await response.json();
-            if (address.lat && address.lng) {
-                mapRef.value?.flyTo(Number(address.lat), Number(address.lng));
-            }
+            const payload = await response.json();
+            console.log(payload);
+            selectedBuilding.value = payload;
+            openResidents();
         }
     } finally {
         loadingBuilding.value = false;
@@ -130,11 +126,6 @@ function displayName(name: string): string {
 
 function displayId(id: string): string {
     return privacy.isLocked ? maskID(id) : id;
-}
-
-function displayPhone(phone: string | null): string {
-    if (!phone) return '—';
-    return privacy.isLocked ? maskPhone(phone) : phone;
 }
 
 function goToMyLocation() {

@@ -7,6 +7,7 @@ use App\Models\Voter;
 use App\Models\VoterInteraction;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -29,21 +30,37 @@ class FieldOperativeController extends Controller
         $lng = (float) $request->input('lng');
         $radius = (float) $request->input('radius', 500);
 
+        // PostgreSQL does not allow SELECT aliases in HAVING/WHERE.
+        // Use a subquery via raw SQL so bindings are unambiguous.
+        $nearbyRows = DB::select("
+            SELECT id, distance FROM (
+                SELECT id, (
+                    6371000 * acos(
+                        cos(radians(?)) * cos(radians(lat)) *
+                        cos(radians(lng) - radians(?)) +
+                        sin(radians(?)) * sin(radians(lat))
+                    )
+                ) AS distance
+                FROM addresses
+                WHERE lat IS NOT NULL AND lng IS NOT NULL
+            ) sub
+            WHERE distance <= ?
+            ORDER BY distance ASC
+            LIMIT 100
+        ", [$lat, $lng, $lat, $radius]);
+
+        $distanceMap = collect($nearbyRows)->pluck('distance', 'id');
+
         $addresses = Address::query()
             ->with(['district', 'island'])
-            ->whereNotNull('lat')
-            ->whereNotNull('lng')
-            ->selectRaw('*, (
-                6371000 * acos(
-                    cos(radians(?)) * cos(radians(lat)) *
-                    cos(radians(lng) - radians(?)) +
-                    sin(radians(?)) * sin(radians(lat))
-                )
-            ) AS distance', [$lat, $lng, $lat])
-            ->havingRaw('distance <= ?', [$radius])
-            ->orderBy('distance')
-            ->limit(100)
-            ->get();
+            ->whereIn('id', $distanceMap->keys())
+            ->get()
+            ->map(function (Address $address) use ($distanceMap): Address {
+                $address->distance = $distanceMap[$address->id] ?? null;
+                return $address;
+            })
+            ->sortBy('distance')
+            ->values();
 
         return response()->json([
             'addresses' => $addresses,

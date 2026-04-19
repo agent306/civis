@@ -43,7 +43,7 @@ onMounted(async () => {
         attributionControl: false,
         scrollWheelZoom: !isMobile,
         dragging: !isMobile || !props.compact,
-    }).setView([4.1755, 73.5093], 6);
+    }).setView([4.1755, 73.5093], 16);
 
     if (!isMobile) {
         L.control.zoom({ position: 'topright' }).addTo(map);
