@@ -21,7 +21,6 @@ it('flags data conflicts during xlsx import', function () {
         'gender' => 'M',
         'mobile' => '7771234',
         'party_id' => $party->id,
-        'house' => 'Sunrise',
     ]);
 
     $csv = createTestCsvUpload("voter_id,name,gender,mobile,party,house\nV001,Ahmed Ali,M,7779999,PPM,Sunrise\n");
@@ -67,7 +66,6 @@ it('skips identical records during import', function () {
         'gender' => 'F',
         'mobile' => '7772222',
         'party_id' => $party->id,
-        'house' => 'Coral',
     ]);
 
     $csv = createTestCsvUpload("voter_id,name,gender,mobile,party,house\nV002,Fatima Hassan,F,7772222,MDP,Coral\n");

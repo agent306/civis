@@ -72,7 +72,7 @@ class FieldOperativeController extends Controller
     public function buildingVoters(Address $address): JsonResponse
     {
         $voters = Voter::query()
-            ->where('house', $address->name)
+            ->where('address_id', $address->id)
             ->with(['party', 'island.atoll', 'voterBox'])
             ->withCount('interactions')
             ->get();
