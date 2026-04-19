@@ -15,24 +15,114 @@
 }
 
 @theme {
-    --color-surface-base: #121212;
-    --color-surface-card: #181818;
-    --color-surface-elevated: #1E1E1E;
-    --color-surface-input: #0F0F0F;
-    --color-border-default: #2D2D2D;
-    --color-border-subtle: rgba(255, 255, 255, 0.06);
-    --color-border-emphasis: rgba(255, 255, 255, 0.12);
-    --color-ink-primary: #F0F0F0;
-    --color-ink-secondary: #A0A0A0;
-    --color-ink-tertiary: #6B6B6B;
-    --color-ink-muted: #484848;
-    --color-accent: #D4A574;
-    --color-accent-hover: #E0B88A;
-    --color-destructive: #E05252;
-    --color-success: #52B788;
-    --color-warning: #E0A84C;
+    /* === True Dark Palette === */
+    --color-surface-base: #0C0C0C;
+    --color-surface-card: #121212;
+    --color-surface-elevated: #161616;
+    --color-surface-overlay: #1A1A1A;
+    --color-surface-input: #0A0A0A;
 
-    --font-sans: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
-    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    /* === Borders — sub-pixel precision === */
+    --color-border-default: #222222;
+    --color-border-subtle: #1A1A1A;
+    --color-border-emphasis: #333333;
+    --color-border-focus: #D4A574;
+
+    /* === Typography Ink === */
+    --color-ink-primary: #E8E8E8;
+    --color-ink-secondary: #999999;
+    --color-ink-tertiary: #666666;
+    --color-ink-muted: #3D3D3D;
+
+    /* === Accent & Semantic === */
+    --color-accent: #D4A574;
+    --color-accent-hover: #DFBA90;
+    --color-accent-muted: rgba(212, 165, 116, 0.12);
+    --color-destructive: #E05252;
+    --color-destructive-muted: rgba(224, 82, 82, 0.12);
+    --color-success: #52B788;
+    --color-success-muted: rgba(82, 183, 136, 0.12);
+    --color-warning: #E0A84C;
+    --color-warning-muted: rgba(224, 168, 76, 0.12);
+
+    /* === Typography === */
+    --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', monospace;
     --font-dv: 'AK Rasmee', 'Noto Sans Thaana', sans-serif;
+
+    /* === Easing === */
+    --ease-snappy: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* === Global Transitions === */
+* {
+    transition-timing-function: var(--ease-snappy);
+}
+
+/* === Leaflet Tooltip Override === */
+.civis-tooltip {
+    background: #161616 !important;
+    border: 1px solid #222222 !important;
+    color: #E8E8E8 !important;
+    border-radius: 4px !important;
+    padding: 6px 10px !important;
+    font-family: 'Inter', sans-serif !important;
+    font-size: 12px !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5) !important;
+}
+
+.civis-tooltip::before {
+    border-top-color: #222222 !important;
+}
+
+/* === ApexCharts Theme Overrides === */
+.apexcharts-tooltip {
+    background: #161616 !important;
+    border: 1px solid #222222 !important;
+    color: #E8E8E8 !important;
+    border-radius: 4px !important;
+    font-family: 'Inter', sans-serif !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5) !important;
+}
+
+.apexcharts-tooltip-title {
+    background: #1A1A1A !important;
+    border-bottom: 1px solid #222222 !important;
+    color: #999999 !important;
+    font-family: 'Inter', sans-serif !important;
+}
+
+.apexcharts-xaxistooltip,
+.apexcharts-yaxistooltip {
+    background: #161616 !important;
+    border: 1px solid #222222 !important;
+    color: #E8E8E8 !important;
+}
+
+.apexcharts-menu {
+    background: #161616 !important;
+    border: 1px solid #222222 !important;
+}
+
+.apexcharts-menu-item:hover {
+    background: #1A1A1A !important;
+}
+
+/* === Scrollbar === */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #222222;
+    border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #333333;
 }

@@ -10,7 +10,7 @@ import {
     TransitionRoot,
     TransitionChild,
 } from '@headlessui/vue';
-import { Search, User, MapPin, X } from 'lucide-vue-next';
+import { Search, User, MapPin, X, CornerDownLeft } from 'lucide-vue-next';
 import { usePrivacyStore } from '@/stores/privacy';
 import { maskName, maskID, maskPhone } from '@/utils/masker';
 import type { SearchResult, Voter, Address } from '@/types';
@@ -60,6 +60,8 @@ const allResults = computed<ResultItem[]>(() => {
     return items;
 });
 
+const resultCount = computed(() => allResults.value.length);
+
 function onSelect(item: ResultItem | null) {
     if (!item) return;
     if (item.type === 'address') {
@@ -97,16 +99,16 @@ defineExpose({ open: () => { isOpen.value = true; } });
 </script>
 
 <template>
-    <!-- Trigger button -->
+    <!-- Trigger -->
     <button
         @click="isOpen = true"
-        class="flex items-center gap-2 px-3 py-2 rounded-lg bg-surface-elevated border border-border-default
-               text-ink-tertiary hover:text-ink-secondary hover:border-border-emphasis transition-all
-               text-sm min-h-[44px] w-full lg:w-80"
+        class="flex items-center gap-2.5 px-3 py-2 rounded-[4px] bg-surface-card border border-border-default
+               text-ink-tertiary hover:text-ink-secondary hover:border-border-emphasis
+               text-sm min-h-[44px] w-full lg:w-72 transition-colors duration-150"
     >
-        <Search class="w-4 h-4 shrink-0" />
-        <span class="flex-1 text-left">Search voters, addresses...</span>
-        <kbd class="hidden lg:inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-surface-base border border-border-default text-ink-muted text-xs font-mono">
+        <Search class="w-3.5 h-3.5 shrink-0" />
+        <span class="flex-1 text-left text-[13px]">Search...</span>
+        <kbd class="hidden lg:inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-[3px] bg-surface-base border border-border-default text-ink-muted text-[10px] font-mono tracking-wide">
             ⌘K
         </kbd>
     </button>
@@ -115,66 +117,75 @@ defineExpose({ open: () => { isOpen.value = true; } });
         <Dialog @close="isOpen = false" class="relative z-[100]">
             <!-- Backdrop -->
             <TransitionChild
-                enter="ease-out duration-200"
+                enter="duration-150"
                 enter-from="opacity-0"
                 enter-to="opacity-100"
-                leave="ease-in duration-150"
+                leave="duration-100"
                 leave-from="opacity-100"
                 leave-to="opacity-0"
             >
-                <div class="fixed inset-0 bg-black/60 backdrop-blur-sm" />
+                <div class="fixed inset-0 bg-black/70" />
             </TransitionChild>
 
-            <!-- Panel -->
-            <div class="fixed inset-0 lg:p-4 lg:pt-[15vh] flex items-end lg:items-start justify-center">
+            <!-- Panel — mobile: full screen bottom-aligned input, desktop: centered modal -->
+            <div class="fixed inset-0 flex items-end lg:items-start lg:justify-center lg:pt-[18vh]">
                 <TransitionChild
-                    enter="ease-out duration-200"
-                    enter-from="opacity-0 translate-y-4 lg:translate-y-0 lg:scale-95"
+                    enter="duration-200"
+                    enter-from="opacity-0 translate-y-8 lg:translate-y-0 lg:scale-[0.97]"
                     enter-to="opacity-100 translate-y-0 lg:scale-100"
-                    leave="ease-in duration-150"
+                    leave="duration-150"
                     leave-from="opacity-100 translate-y-0 lg:scale-100"
-                    leave-to="opacity-0 translate-y-4 lg:translate-y-0 lg:scale-95"
+                    leave-to="opacity-0 translate-y-8 lg:translate-y-0 lg:scale-[0.97]"
                 >
-                    <DialogPanel class="w-full lg:max-w-xl bg-surface-card border-t lg:border border-border-default lg:rounded-xl overflow-hidden shadow-2xl max-h-[85vh] lg:max-h-[60vh] flex flex-col rounded-t-2xl lg:rounded-t-xl">
+                    <DialogPanel class="w-full lg:max-w-[560px] bg-surface-card border-t lg:border border-border-default lg:rounded-[6px] overflow-hidden shadow-2xl max-h-[90vh] lg:max-h-[420px] flex flex-col">
                         <Combobox @update:modelValue="onSelect" nullable>
-                            <!-- Input -->
-                            <div class="flex items-center gap-3 px-4 border-b border-border-default">
-                                <Search class="w-5 h-5 text-ink-tertiary shrink-0" />
+                            <!-- Input Row -->
+                            <div class="flex items-center gap-3 px-4 h-12 border-b border-border-default">
+                                <Search class="w-4 h-4 text-ink-muted shrink-0" />
                                 <ComboboxInput
                                     :value="query"
                                     @change="query = ($event.target as HTMLInputElement).value"
                                     placeholder="Search voters, addresses, IDs..."
-                                    class="flex-1 bg-transparent border-none outline-none text-ink-primary placeholder:text-ink-muted py-4 text-base"
+                                    class="flex-1 bg-transparent border-none outline-none text-ink-primary placeholder:text-ink-muted text-[13px] font-sans"
+                                    autofocus
                                 />
                                 <button
                                     v-if="query"
                                     @click="query = ''"
-                                    class="p-1 rounded hover:bg-surface-elevated"
+                                    class="p-1 rounded-[3px] hover:bg-surface-elevated transition-colors"
                                 >
-                                    <X class="w-4 h-4 text-ink-tertiary" />
+                                    <X class="w-3.5 h-3.5 text-ink-tertiary" />
                                 </button>
                             </div>
 
                             <!-- Results -->
                             <ComboboxOptions
                                 static
-                                class="overflow-y-auto flex-1 py-2"
+                                class="overflow-y-auto flex-1"
                             >
-                                <div v-if="loading" class="px-4 py-8 text-center text-ink-tertiary text-sm">
-                                    Searching...
+                                <!-- Loading State -->
+                                <div v-if="loading" class="flex items-center justify-center py-12">
+                                    <div class="w-4 h-4 border-2 border-ink-muted border-t-ink-secondary rounded-full animate-spin" />
                                 </div>
 
-                                <div v-else-if="query.length >= 2 && allResults.length === 0" class="px-4 py-8 text-center text-ink-tertiary text-sm">
-                                    No results found
+                                <!-- No Results -->
+                                <div v-else-if="query.length >= 2 && allResults.length === 0" class="px-4 py-12 text-center">
+                                    <p class="text-[13px] text-ink-tertiary">No results for "<span class="text-ink-secondary">{{ query }}</span>"</p>
                                 </div>
 
-                                <div v-else-if="query.length < 2 && query.length > 0" class="px-4 py-8 text-center text-ink-tertiary text-sm">
-                                    Type at least 2 characters
+                                <!-- Min Characters -->
+                                <div v-else-if="query.length < 2 && query.length > 0" class="px-4 py-12 text-center">
+                                    <p class="text-[13px] text-ink-muted">Type at least 2 characters</p>
                                 </div>
 
-                                <!-- Voters -->
+                                <!-- Idle State -->
+                                <div v-else-if="query.length === 0" class="px-4 py-12 text-center">
+                                    <p class="text-[13px] text-ink-muted">Start typing to search</p>
+                                </div>
+
+                                <!-- Voter Results -->
                                 <div v-if="results.voters.length > 0">
-                                    <div class="px-4 py-2 text-xs font-medium text-ink-muted uppercase tracking-wider">
+                                    <div class="px-3 py-2 text-[10px] font-medium text-ink-muted uppercase tracking-[0.08em]">
                                         Voters
                                     </div>
                                     <ComboboxOption
@@ -184,28 +195,30 @@ defineExpose({ open: () => { isOpen.value = true; } });
                                         v-slot="{ active }"
                                     >
                                         <div
-                                            class="flex items-center gap-3 px-4 py-3 cursor-pointer transition-colors min-h-[44px]"
+                                            class="flex items-center gap-3 px-3 py-2.5 cursor-pointer transition-colors min-h-[44px]"
                                             :class="active ? 'bg-surface-elevated' : ''"
                                         >
-                                            <div class="w-8 h-8 rounded-full bg-accent/10 flex items-center justify-center shrink-0">
-                                                <User class="w-4 h-4 text-accent" />
+                                            <div class="w-7 h-7 rounded-[4px] bg-accent-muted flex items-center justify-center shrink-0">
+                                                <User class="w-3.5 h-3.5 text-accent" />
                                             </div>
                                             <div class="flex-1 min-w-0">
-                                                <div class="text-sm font-medium text-ink-primary truncate">
+                                                <div class="text-[13px] font-medium text-ink-primary truncate">
                                                     {{ displayVoterName(voter.name) }}
                                                 </div>
-                                                <div class="text-xs text-ink-tertiary flex gap-2">
+                                                <div class="text-[11px] text-ink-tertiary flex gap-1.5 mt-0.5">
                                                     <span class="font-mono">{{ displayVoterId(voter.voter_id) }}</span>
-                                                    <span v-if="voter.mobile">· {{ displayPhone(voter.mobile) }}</span>
+                                                    <span v-if="voter.mobile" class="text-ink-muted">·</span>
+                                                    <span v-if="voter.mobile" class="font-mono">{{ displayPhone(voter.mobile) }}</span>
                                                 </div>
                                             </div>
+                                            <CornerDownLeft v-if="active" class="w-3.5 h-3.5 text-ink-muted shrink-0" />
                                         </div>
                                     </ComboboxOption>
                                 </div>
 
-                                <!-- Addresses -->
+                                <!-- Address Results -->
                                 <div v-if="results.addresses.length > 0">
-                                    <div class="px-4 py-2 text-xs font-medium text-ink-muted uppercase tracking-wider">
+                                    <div class="px-3 py-2 text-[10px] font-medium text-ink-muted uppercase tracking-[0.08em]" :class="results.voters.length > 0 ? 'border-t border-border-subtle mt-1 pt-2' : ''">
                                         Addresses
                                     </div>
                                     <ComboboxOption
@@ -215,25 +228,33 @@ defineExpose({ open: () => { isOpen.value = true; } });
                                         v-slot="{ active }"
                                     >
                                         <div
-                                            class="flex items-center gap-3 px-4 py-3 cursor-pointer transition-colors min-h-[44px]"
+                                            class="flex items-center gap-3 px-3 py-2.5 cursor-pointer transition-colors min-h-[44px]"
                                             :class="active ? 'bg-surface-elevated' : ''"
                                         >
-                                            <div class="w-8 h-8 rounded-full bg-success/10 flex items-center justify-center shrink-0">
-                                                <MapPin class="w-4 h-4 text-success" />
+                                            <div class="w-7 h-7 rounded-[4px] bg-success-muted flex items-center justify-center shrink-0">
+                                                <MapPin class="w-3.5 h-3.5 text-success" />
                                             </div>
                                             <div class="flex-1 min-w-0">
-                                                <div class="text-sm font-medium text-ink-primary truncate">
-                                                    {{ address.name }}
-                                                </div>
-                                                <div class="text-xs text-ink-tertiary">
-                                                    <span dir="rtl" class="inline-block font-dv">{{ address.name_dv }}</span>
-                                                    <span v-if="address.road"> · {{ address.road }}</span>
+                                                <div class="text-[13px] font-medium text-ink-primary truncate">{{ address.name }}</div>
+                                                <div class="text-[11px] text-ink-tertiary mt-0.5">
+                                                    <span dir="rtl" class="font-dv">{{ address.name_dv }}</span>
                                                 </div>
                                             </div>
+                                            <CornerDownLeft v-if="active" class="w-3.5 h-3.5 text-ink-muted shrink-0" />
                                         </div>
                                     </ComboboxOption>
                                 </div>
                             </ComboboxOptions>
+
+                            <!-- Footer -->
+                            <div v-if="resultCount > 0" class="flex items-center justify-between px-3 py-2 border-t border-border-default text-[10px] text-ink-muted">
+                                <span>{{ resultCount }} result{{ resultCount !== 1 ? 's' : '' }}</span>
+                                <div class="flex items-center gap-3">
+                                    <span class="flex items-center gap-1"><kbd class="px-1 py-0.5 rounded-[2px] bg-surface-base border border-border-default font-mono">↑↓</kbd> Navigate</span>
+                                    <span class="flex items-center gap-1"><kbd class="px-1 py-0.5 rounded-[2px] bg-surface-base border border-border-default font-mono">↵</kbd> Select</span>
+                                    <span class="flex items-center gap-1"><kbd class="px-1 py-0.5 rounded-[2px] bg-surface-base border border-border-default font-mono">Esc</kbd> Close</span>
+                                </div>
+                            </div>
                         </Combobox>
                     </DialogPanel>
                 </TransitionChild>

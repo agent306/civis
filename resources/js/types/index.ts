@@ -102,6 +102,15 @@ export interface PaginatedData<T> {
     }>;
 }
 
+export interface DashboardStats {
+    total_voters: number;
+    total_addresses: number;
+    gender_distribution: Array<{ gender: string; count: number }>;
+    party_distribution: Array<{ name: string; count: number }>;
+    age_distribution: Array<{ bracket: string; count: number }>;
+    recent_imports: number;
+}
+
 export interface PageProps {
     auth: {
         user: User | null;

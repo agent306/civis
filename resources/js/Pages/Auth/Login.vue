@@ -8,24 +8,24 @@ defineOptions({ layout: undefined });
 <template>
     <Head title="Sign In" />
     <div class="min-h-screen bg-surface-base flex items-center justify-center px-4">
-        <div class="w-full max-w-sm space-y-8">
-            <div class="text-center space-y-3">
-                <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-accent/10 mb-2">
-                    <Shield class="w-8 h-8 text-accent" />
+        <div class="w-full max-w-xs space-y-6">
+            <div class="text-center space-y-2">
+                <div class="inline-flex items-center justify-center w-12 h-12 rounded-[4px] bg-accent-muted border border-border-default mb-1">
+                    <Shield class="w-6 h-6 text-accent" />
                 </div>
-                <h1 class="text-2xl font-semibold tracking-tight text-ink-primary">Civis</h1>
-                <p class="text-sm text-ink-tertiary">Political intelligence platform</p>
+                <h1 class="text-[15px] font-semibold tracking-tight text-ink-primary">CIVIS</h1>
+                <p class="text-[11px] text-ink-tertiary">Political Intelligence Platform</p>
             </div>
 
             <a
                 href="/auth/google"
-                class="flex items-center justify-center gap-3 w-full px-4 py-3.5 rounded-xl
+                class="flex items-center justify-center gap-2.5 w-full px-4 py-2.5 rounded-[4px]
                        bg-surface-card border border-border-default
-                       text-ink-primary font-medium text-sm
+                       text-ink-primary font-medium text-[13px]
                        hover:bg-surface-elevated hover:border-border-emphasis
-                       transition-all active:scale-[0.98] min-h-[44px]"
+                       transition-colors active:scale-[0.99] min-h-[44px]"
             >
-                <svg class="w-5 h-5" viewBox="0 0 24 24">
+                <svg class="w-4 h-4" viewBox="0 0 24 24">
                     <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4"/>
                     <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
                     <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
@@ -34,8 +34,8 @@ defineOptions({ layout: undefined });
                 Sign in with Google
             </a>
 
-            <p class="text-xs text-ink-muted text-center">
-                Access restricted to authorized personnel only
+            <p class="text-[10px] text-ink-muted text-center uppercase tracking-widest">
+                Authorized Personnel Only
             </p>
         </div>
     </div>
