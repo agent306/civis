@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 #[Fillable([
     'voter_id', 'name', 'photo', 'gender', 'mobile',
-    'party_id', 'age', 'island_id', 'house', 'voter_box_id',
+    'party_id', 'age', 'island_id', 'address_id', 'voter_box_id',
 ])]
 class Voter extends Model
 {
@@ -32,6 +32,11 @@ class Voter extends Model
     public function island(): BelongsTo
     {
         return $this->belongsTo(Island::class);
+    }
+
+    public function address(): BelongsTo
+    {
+        return $this->belongsTo(Address::class);
     }
 
     public function voterBox(): BelongsTo

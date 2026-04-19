@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Address;
 use App\Models\Atoll;
 use App\Models\Island;
 use App\Models\Party;
@@ -25,7 +26,7 @@ class VoterImporterService
     protected array $warnings = [];
 
     /** Fields compared for conflict detection (now using resolved values) */
-    protected const COMPARE_FIELDS = ['name', 'mobile', 'house'];
+    protected const COMPARE_FIELDS = ['name', 'mobile'];
 
     /** Map of possible header variations → canonical field names */
     protected const HEADER_MAP = [
@@ -80,6 +81,7 @@ class VoterImporterService
     protected array $atollCache = [];
     protected array $islandCache = [];
     protected array $voterBoxCache = [];
+    protected array $addressCache = [];
 
     public function import(UploadedFile $file): array
     {
@@ -92,6 +94,7 @@ class VoterImporterService
         $this->atollCache = [];
         $this->islandCache = [];
         $this->voterBoxCache = [];
+        $this->addressCache = [];
 
         $tempPath = $file->getRealPath();
         $spreadsheet = IOFactory::load($tempPath);
@@ -343,6 +346,10 @@ class VoterImporterService
         $islandId = $this->resolveIsland($row['atoll'] ?? null, $row['island'] ?? null);
         $voterBoxId = $this->resolveVoterBox($row['consit'] ?? null, $row['box_name'] ?? null, $islandId);
 
+        // Smart address lookup using house name + island_id
+        $houseName = $this->normalizeValue($row['house'] ?? null);
+        $addressResult = $this->resolveAddress($houseName, $islandId);
+
         $existing = Voter::find($voterId);
 
         if (!$existing) {
@@ -357,6 +364,8 @@ class VoterImporterService
                 $gender = 'M';
             }
 
+            $addressId = $addressResult['address_id'];
+
             Voter::create([
                 'voter_id' => $voterId,
                 'name' => trim((string) ($row['name'] ?? '')),
@@ -366,10 +375,25 @@ class VoterImporterService
                 'party_id' => $partyId,
                 'age' => isset($row['age']) ? (int) $row['age'] : null,
                 'island_id' => $islandId,
-                'house' => $this->normalizeValue($row['house'] ?? null),
+                'address_id' => $addressId,
                 'voter_box_id' => $voterBoxId,
             ]);
             $this->created++;
+
+            // If address was ambiguous, stage a conflict for the newly created voter
+            if ($addressResult['ambiguous']) {
+                StagedConflict::create([
+                    'voter_id' => $voterId,
+                    'field' => 'address_id',
+                    'current_value' => null,
+                    'imported_value' => $houseName,
+                    'batch_id' => $this->batchId,
+                    'meta' => $addressResult['candidates'],
+                ]);
+                $this->conflicts++;
+                $this->created--; // Don't double-count: created but also has conflict
+            }
+
             return;
         }
 
@@ -378,7 +402,6 @@ class VoterImporterService
         $compareData = [
             'name' => trim((string) ($row['name'] ?? '')),
             'mobile' => $this->normalizeValue($row['mobile'] ?? null) ?? '',
-            'house' => $this->normalizeValue($row['house'] ?? null) ?? '',
         ];
 
         foreach (self::COMPARE_FIELDS as $field) {
@@ -411,11 +434,81 @@ class VoterImporterService
             $hasConflict = true;
         }
 
+        // Check address change
+        if ($houseName !== null) {
+            if ($addressResult['ambiguous']) {
+                // Multiple matches — stage for manual resolution
+                $currentAddressName = $existing->address?->name ?? '';
+                StagedConflict::create([
+                    'voter_id' => $voterId,
+                    'field' => 'address_id',
+                    'current_value' => $existing->address_id,
+                    'imported_value' => $houseName,
+                    'batch_id' => $this->batchId,
+                    'meta' => $addressResult['candidates'],
+                ]);
+                $hasConflict = true;
+            } elseif ($addressResult['address_id'] !== null && $addressResult['address_id'] !== $existing->address_id) {
+                // Single match but different from current — stage as conflict
+                $currentAddressName = $existing->address?->name ?? '';
+                $importedAddressName = $houseName;
+                StagedConflict::create([
+                    'voter_id' => $voterId,
+                    'field' => 'address_id',
+                    'current_value' => $currentAddressName,
+                    'imported_value' => $importedAddressName,
+                    'batch_id' => $this->batchId,
+                ]);
+                $hasConflict = true;
+            }
+        }
+
         if ($hasConflict) {
             $this->conflicts++;
         } else {
             $this->skipped++;
         }
+    }
+
+    /**
+     * Smart address lookup: match house name against addresses on the same island.
+     *
+     * @return array{address_id: ?string, ambiguous: bool, candidates: ?string}
+     */
+    protected function resolveAddress(?string $houseName, ?int $islandId): array
+    {
+        if (empty($houseName) || $islandId === null) {
+            return ['address_id' => null, 'ambiguous' => false, 'candidates' => null];
+        }
+
+        $cacheKey = "{$islandId}|{$houseName}";
+        if (isset($this->addressCache[$cacheKey])) {
+            return $this->addressCache[$cacheKey];
+        }
+
+        $matches = Address::where('island_id', $islandId)
+            ->where(function ($q) use ($houseName) {
+                $q->where('name', $houseName)
+                  ->orWhere('name_dv', $houseName);
+            })
+            ->limit(10)
+            ->get(['id', 'name', 'name_dv']);
+
+        if ($matches->count() === 1) {
+            $result = ['address_id' => $matches->first()->id, 'ambiguous' => false, 'candidates' => null];
+        } elseif ($matches->count() > 1) {
+            // Multiple matches — encode candidate IDs + names for conflict resolution UI
+            $candidates = $matches->map(fn (Address $a) => [
+                'id' => $a->id,
+                'name' => $a->name,
+                'name_dv' => $a->name_dv,
+            ])->toJson();
+            $result = ['address_id' => null, 'ambiguous' => true, 'candidates' => $candidates];
+        } else {
+            $result = ['address_id' => null, 'ambiguous' => false, 'candidates' => null];
+        }
+
+        return $this->addressCache[$cacheKey] = $result;
     }
 
     protected function resolveParty(?string $name): ?int

@@ -12,7 +12,7 @@ class VoterController extends Controller
     public function index(Request $request): Response
     {
         $voters = Voter::query()
-            ->with(['party', 'island.atoll', 'voterBox'])
+            ->with(['party', 'island.atoll', 'voterBox', 'address'])
             ->when($request->input('search'), function ($query, $search) {
                 $query->whereRaw('name % ?', [$search])
                     ->orWhereRaw('voter_id % ?', [$search])
@@ -30,7 +30,7 @@ class VoterController extends Controller
 
     public function show(Voter $voter): Response
     {
-        $voter->load(['party', 'island.atoll', 'voterBox']);
+        $voter->load(['party', 'island.atoll', 'voterBox', 'address']);
 
         return Inertia::render('Voters/Show', [
             'voter' => $voter,

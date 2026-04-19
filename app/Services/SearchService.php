@@ -15,7 +15,9 @@ class SearchService
         }
 
         $voters = DB::select("
-            SELECT v.voter_id, v.name, v.mobile, v.house, v.gender, v.age, v.photo,
+            SELECT v.voter_id, v.name, v.mobile, v.gender, v.age, v.photo,
+                   v.address_id,
+                   addr.name AS address_name, addr.name_dv AS address_name_dv,
                    p.name AS party_name,
                    i.name AS island_name,
                    a.name AS atoll_name, a.code AS atoll_code,
@@ -26,6 +28,7 @@ class SearchService
             LEFT JOIN islands i ON v.island_id = i.id
             LEFT JOIN atolls a ON i.atoll_id = a.id
             LEFT JOIN voter_boxes vb ON v.voter_box_id = vb.id
+            LEFT JOIN addresses addr ON v.address_id = addr.id
             WHERE v.name % ? OR v.voter_id % ? OR v.mobile % ?
             ORDER BY similarity(v.name, ?) DESC
             LIMIT ?

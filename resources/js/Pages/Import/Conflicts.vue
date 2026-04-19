@@ -145,9 +145,34 @@ const resolvedCount = computed(() => Object.keys(resolutions.value).length);
                             class="px-3 py-3 border-b border-border-subtle last:border-b-0"
                         >
                             <div class="text-[10px] font-medium text-ink-muted uppercase tracking-[0.08em] mb-2">
-                                {{ conflict.field }}
+                                {{ conflict.field === 'address_id' ? 'address' : conflict.field }}
                             </div>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+
+                            <!-- Address candidates from meta (ambiguous lookup) -->
+                            <template v-if="conflict.field === 'address_id' && conflict.meta && conflict.meta.length > 1">
+                                <div class="text-[11px] text-ink-secondary mb-2">
+                                    Imported "<span class="font-mono font-medium text-ink-primary">{{ conflict.imported_value }}</span>" matched multiple addresses. Select the correct one:
+                                </div>
+                                <div class="grid grid-cols-1 gap-1.5">
+                                    <button
+                                        v-for="candidate in conflict.meta"
+                                        :key="candidate.id"
+                                        @click="selectValue(conflict.id, candidate.id)"
+                                        :class="[
+                                            'p-2.5 rounded-[4px] border text-left text-[12px] transition-colors min-h-[44px]',
+                                            resolutions[conflict.id] === candidate.id
+                                                ? 'border-accent bg-accent-muted text-ink-primary'
+                                                : 'border-border-default hover:border-border-emphasis text-ink-secondary',
+                                        ]"
+                                    >
+                                        <div class="font-medium">{{ candidate.name }}</div>
+                                        <div v-if="candidate.name_dv" class="text-[10px] text-ink-muted mt-0.5" dir="rtl">{{ candidate.name_dv }}</div>
+                                    </button>
+                                </div>
+                            </template>
+
+                            <!-- Standard two-value conflict (including single-match address changes) -->
+                            <div v-else class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                                 <!-- Current Value -->
                                 <button
                                     @click="selectValue(conflict.id, conflict.current_value ?? '')"

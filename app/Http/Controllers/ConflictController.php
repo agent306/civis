@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Address;
 use App\Models\Party;
 use App\Models\StagedConflict;
 use App\Models\Voter;
@@ -40,6 +41,10 @@ class ConflictController extends Controller
             if ($conflict->field === 'party') {
                 $party = Party::firstOrCreate(['name' => $resolution['chosen_value']]);
                 $voter->update(['party_id' => $party->id]);
+            } elseif ($conflict->field === 'address_id') {
+                // Chosen value is the address UUID — verify it exists
+                $address = Address::findOrFail($resolution['chosen_value']);
+                $voter->update(['address_id' => $address->id]);
             } else {
                 $voter->update([$conflict->field => $resolution['chosen_value']]);
             }

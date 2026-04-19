@@ -84,10 +84,11 @@ export interface Voter {
     party_id: number | null;
     age: number | null;
     island_id: number | null;
-    house: string | null;
+    address_id: string | null;
     voter_box_id: number | null;
     party?: Party | null;
     island?: Island | null;
+    address?: Address | null;
     voter_box?: VoterBox | null;
 }
 
@@ -100,6 +101,13 @@ export interface StagedConflict {
     batch_id: string;
     resolved: boolean;
     chosen_value: string | null;
+    meta: AddressCandidate[] | null;
+}
+
+export interface AddressCandidate {
+    id: string;
+    name: string;
+    name_dv: string | null;
 }
 
 export interface SearchResult {

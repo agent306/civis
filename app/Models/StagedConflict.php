@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 
 #[Fillable([
     'voter_id', 'field', 'current_value', 'imported_value',
-    'batch_id', 'resolved', 'chosen_value',
+    'batch_id', 'resolved', 'chosen_value', 'meta',
 ])]
 class StagedConflict extends Model
 {
@@ -15,6 +15,7 @@ class StagedConflict extends Model
     {
         return [
             'resolved' => 'boolean',
+            'meta' => 'json',
         ];
     }
 }

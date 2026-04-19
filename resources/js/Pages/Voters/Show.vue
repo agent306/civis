@@ -43,7 +43,7 @@ const sections: LedgerSection[] = [
         fields: [
             { label: 'Atoll', value: props.voter.island?.atoll?.name },
             { label: 'Island', value: props.voter.island?.name },
-            { label: 'House', value: props.voter.house },
+            { label: 'House', value: props.voter.address?.name },
         ],
     },
     {
