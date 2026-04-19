@@ -1,0 +1,186 @@
+[
+  {
+    "code": "HA",
+    "name": "Haa Alif Atoll",
+    "name_dv": "ހއ",
+    "islands": [
+      "Baarah", "Dhidhdhoo", "Filladhoo", "Hoarafushi", "Ihavandhoo",
+      "Kelaa", "Maarandhoo", "Mulhadhoo", "Muraidhoo", "Thakandhoo",
+      "Thuraakunu", "Uligamu", "Utheemu", "Vashafaru"
+    ]
+  },
+  {
+    "code": "HDh",
+    "name": "Haa Dhaalu Atoll",
+    "name_dv": "ހދ",
+    "islands": [
+      "Finey", "Hanimaadhoo", "Hirimaradhoo", "Kulhudhuffushi",
+      "Kumundhoo", "Kurinbi", "Makunudhoo", "Naivaadhoo", "Nellaidhoo",
+      "Neykurendhoo", "Nolhivaram", "Nolhivaranfaru", "Vaikaradhoo"
+    ]
+  },
+  {
+    "code": "Sh",
+    "name": "Shaviyani Atoll",
+    "name_dv": "ށ",
+    "islands": [
+      "Bileffahi", "Feevah", "Feydhoo", "Foakaidhoo", "Funadhoo",
+      "Goidhoo", "Kanditheemu", "Komandoo", "Lhaimagu", "Maaungoodhoo",
+      "Maroshi", "Milandhoo", "Narudhoo", "Noomaraa"
+    ]
+  },
+  {
+    "code": "N",
+    "name": "Noonu Atoll",
+    "name_dv": "ނ",
+    "islands": [
+      "Foddhoo", "Henbadhoo", "Holhudhoo", "Kendhikulhudhoo", "Kudafari",
+      "Landhoo", "Lhohi", "Maafaru", "Maalhendhoo", "Magoodhoo",
+      "Manadhoo", "Miladhoo", "Velidhoo"
+    ]
+  },
+  {
+    "code": "R",
+    "name": "Raa Atoll",
+    "name_dv": "ރ",
+    "islands": [
+      "Alifushi", "Angolhitheemu", "Dhuvaafaru", "Fainu", "Hulhudhuffaaru",
+      "Inguraidhoo", "Innamaadhoo", "Kinolhas", "Maakurathu", "Maduvvaree",
+      "Meedhoo", "Rasgetheemu", "Rasmaadhoo", "Ungoofaaru", "Vaadhoo"
+    ]
+  },
+  {
+    "code": "B",
+    "name": "Baa Atoll",
+    "name_dv": "ބ",
+    "islands": [
+      "Dharavandhoo", "Dhonfanu", "Eydhafushi", "Fehendhoo", "Fulhadhoo",
+      "Goidhoo", "Hithaadhoo", "Kamadhoo", "Kendhoo", "Kihaadhoo",
+      "Kudarikilu", "Maalhos", "Thulhaadhoo"
+    ]
+  },
+  {
+    "code": "Lh",
+    "name": "Lhaviyani Atoll",
+    "name_dv": "ޅ",
+    "islands": [
+      "Hinnavaru", "Kurendhoo", "Maafilaafushi", "Naifaru", "Olhuvelifushi"
+    ]
+  },
+  {
+    "code": "K",
+    "name": "Kaafu Atoll",
+    "name_dv": "ކ",
+    "islands": [
+      "Male", "Hulhumale", "Villimale", "Dhiffushi", "Gaafaru", "Gulhi",
+      "Guraidhoo", "Himmafushi", "Huraa", "Kaashidhoo", "Maafushi",
+      "Thulusdhoo"
+    ]
+  },
+  {
+    "code": "AA",
+    "name": "Alif Alif Atoll",
+    "name_dv": "އއ",
+    "islands": [
+      "Bodufolhudhoo", "Feridhoo", "Himandhoo", "Maalhos", "Mathiveri",
+      "Rasdhoo", "Thoddoo", "Ukulhas", "Fesdhoo"
+    ]
+  },
+  {
+    "code": "ADh",
+    "name": "Alif Dhaal Atoll",
+    "name_dv": "އދ",
+    "islands": [
+      "Dhangethi", "Dhiddhoo", "Dhigurah", "Fenfushi", "Haggnaameedhoo",
+      "Kunburudhoo", "Maamingili", "Mahibadhoo", "Mandhoo", "Omadhoo"
+    ]
+  },
+  {
+    "code": "V",
+    "name": "Vaavu Atoll",
+    "name_dv": "ވ",
+    "islands": [
+      "Felidhoo", "Fulidhoo", "Keyodhoo", "Rakeedhoo", "Thinadhoo"
+    ]
+  },
+  {
+    "code": "M",
+    "name": "Meemu Atoll",
+    "name_dv": "މ",
+    "islands": [
+      "Dhiggaru", "Kolhufushi", "Maduvvaree", "Mulah", "Muli",
+      "Naalaafushi", "Raimmandhoo", "Veyvah"
+    ]
+  },
+  {
+    "code": "F",
+    "name": "Faafu Atoll",
+    "name_dv": "ފ",
+    "islands": [
+      "Bileddhoo", "Dharanboodhoo", "Feeali", "Magoodhoo", "Nilandhoo"
+    ]
+  },
+  {
+    "code": "Dh",
+    "name": "Dhaalu Atoll",
+    "name_dv": "ދ",
+    "islands": [
+      "Bandidhoo", "Hulhudheli", "Kudahuvadhoo", "Maaenboodhoo",
+      "Meedhoo", "Rinbudhoo", "Vaanee"
+    ]
+  },
+  {
+    "code": "Th",
+    "name": "Thaa Atoll",
+    "name_dv": "ތ",
+    "islands": [
+      "Burunee", "Dhiyamingili", "Gaadhiffushi", "Guraidhoo",
+      "Hirilandhoo", "Kandoodhoo", "Kinbidhoo", "Madifushi",
+      "Omadhoo", "Thimarafushi", "Vandhoo", "Veymandoo", "Vilufushi"
+    ]
+  },
+  {
+    "code": "L",
+    "name": "Laamu Atoll",
+    "name_dv": "ލ",
+    "islands": [
+      "Dhanbidhoo", "Fonadhoo", "Gan", "Hithadhoo", "Isdhoo",
+      "Kunahandhoo", "Maabaidhoo", "Maamendhoo", "Maavah", "Mundoo"
+    ]
+  },
+  {
+    "code": "GA",
+    "name": "Gaafu Alif Atoll",
+    "name_dv": "ގއ",
+    "islands": [
+      "Dhaandhoo", "Dhevvadhoo", "Gemanafushi", "Kanduhulhudhoo",
+      "Kolamaafushi", "Kondey", "Maamendhoo", "Nilandhoo", "Villingili"
+    ]
+  },
+  {
+    "code": "GDh",
+    "name": "Gaafu Dhaalu Atoll",
+    "name_dv": "ގދ",
+    "islands": [
+      "Fares-Maathodaa", "Fiyoaree", "Gadhdhoo", "Hoandeddhoo",
+      "Madaveli", "Nadellaa", "Rathafandhoo", "Thinadhoo", "Vaadhoo"
+    ]
+  },
+  {
+    "code": "Gn",
+    "name": "Gnaviyani Atoll",
+    "name_dv": "ޏ",
+    "islands": [
+      "Fuvahmulah"
+    ]
+  },
+  {
+    "code": "S",
+    "name": "Seenu Atoll",
+    "name_dv": "ސ",
+    "islands": [
+      "Hithadhoo", "Maradhoo", "Maradhoo-Feydhoo", "Feydhoo",
+      "Hulhudhoo", "Meedhoo"
+    ]
+  }
+]

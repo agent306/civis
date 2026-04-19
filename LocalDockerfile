@@ -1,0 +1,10 @@
+FROM serversideup/php:8.4-fpm-nginx
+
+# Switch to root to install extensions
+USER root
+
+# Use the tool the docs recommended
+RUN install-php-extensions gd pgsql pdo_pgsql
+
+# Switch back to the user that matches your host (Nexus used 33)
+USER www-data
