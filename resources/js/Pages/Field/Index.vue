@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, usePage } from '@inertiajs/vue3';
-import { ref, onMounted, watch, computed } from 'vue';
+import { ref, onMounted, onUnmounted } from 'vue';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import LeafletMap from '@/Components/LeafletMap.vue';
 import PrivacyLayer from '@/Components/PrivacyLayer.vue';
@@ -9,27 +9,26 @@ import { usePrivacyStore } from '@/stores/privacy';
 import { maskName, maskID, maskPhone } from '@/utils/masker';
 import {
     Building2, Users, ChevronRight, MapPin,
-    Loader2, X, Navigation,
+    Loader2, X, Navigation, Crosshair,
 } from 'lucide-vue-next';
 import type { Address, Voter, PageProps, BuildingData } from '@/types';
 
 defineOptions({ layout: AppLayout });
 
-const props = defineProps<{
-    addresses: Address[];
-}>();
-
 const privacy = usePrivacyStore();
 const page = usePage<PageProps>();
 
 const mapRef = ref<InstanceType<typeof LeafletMap>>();
+const nearbyAddresses = ref<Address[]>([]);
 const selectedBuilding = ref<BuildingData | null>(null);
 const loadingBuilding = ref(false);
+const loadingNearby = ref(false);
 const sidePanel = ref(false);
 const selectedVoter = ref<Voter | null>(null);
 const interactionOpen = ref(false);
 const userPosition = ref<{ lat: number; lng: number } | null>(null);
 const gpsTracking = ref(false);
+const addressCount = ref(0);
 
 let watchId: number | null = null;
 
@@ -58,6 +57,41 @@ onMounted(() => {
     startGPS();
 });
 
+onUnmounted(() => {
+    stopGPS();
+});
+
+async function onMapTap(latlng: { lat: number; lng: number }) {
+    loadingNearby.value = true;
+    selectedBuilding.value = null;
+    sidePanel.value = false;
+
+    try {
+        const response = await fetch(
+            `/field/nearby?lat=${latlng.lat}&lng=${latlng.lng}&radius=500`,
+            {
+                headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+            }
+        );
+
+        if (response.ok) {
+            const data = await response.json();
+            nearbyAddresses.value = data.addresses;
+            addressCount.value = data.addresses.length;
+
+            // Clear existing markers and render new ones
+            mapRef.value?.clearMarkers();
+            mapRef.value?.setMarkers(data.addresses);
+            mapRef.value?.showRadius(latlng.lat, latlng.lng, data.radius);
+
+            // Zoom into the tapped area
+            mapRef.value?.flyTo(latlng.lat, latlng.lng, 18);
+        }
+    } finally {
+        loadingNearby.value = false;
+    }
+}
+
 async function onBuildingTap(address: Address) {
     loadingBuilding.value = true;
     sidePanel.value = false;
@@ -68,7 +102,6 @@ async function onBuildingTap(address: Address) {
         });
         if (response.ok) {
             selectedBuilding.value = await response.json();
-            // Fly to the building
             if (address.lat && address.lng) {
                 mapRef.value?.flyTo(Number(address.lat), Number(address.lng));
             }
@@ -109,21 +142,28 @@ function goToMyLocation() {
         mapRef.value?.flyTo(userPosition.value.lat, userPosition.value.lng);
     }
 }
+
+function scanMyArea() {
+    if (userPosition.value) {
+        onMapTap(userPosition.value);
+    }
+}
 </script>
 
 <template>
     <Head title="Field Operations" />
 
     <div class="relative h-[calc(100vh-44px-32px)] -mx-4 -my-4 flex flex-col lg:flex-row">
-        <!-- Map — takes full space -->
+        <!-- Map — takes full space, no markers loaded on mount -->
         <div class="flex-1 relative">
             <LeafletMap
                 ref="mapRef"
-                :addresses="addresses"
+                :lazy-load="true"
                 @marker-click="onBuildingTap"
+                @map-tap="onMapTap"
             />
 
-            <!-- GPS indicator -->
+            <!-- GPS + Scan controls -->
             <div class="absolute top-3 left-3 z-10 flex flex-col gap-2">
                 <button
                     @click="goToMyLocation"
@@ -135,6 +175,39 @@ function goToMyLocation() {
                 >
                     <Navigation class="w-4 h-4" :class="gpsTracking ? 'text-success' : ''" />
                 </button>
+
+                <button
+                    @click="scanMyArea"
+                    :disabled="!userPosition || loadingNearby"
+                    class="flex items-center justify-center w-10 h-10 rounded-[4px] bg-accent/90 border border-accent/30
+                           text-surface-base hover:bg-accent transition-colors backdrop-blur-sm
+                           disabled:opacity-40 disabled:cursor-not-allowed"
+                    title="Scan nearby buildings"
+                >
+                    <Loader2 v-if="loadingNearby" class="w-4 h-4 animate-spin" />
+                    <Crosshair v-else class="w-4 h-4" />
+                </button>
+            </div>
+
+            <!-- Address count indicator -->
+            <div
+                v-if="addressCount > 0"
+                class="absolute top-3 right-3 z-10 flex items-center gap-1.5 px-2.5 py-1.5 rounded-[4px]
+                       bg-surface-card/90 border border-border-default backdrop-blur-sm"
+            >
+                <Building2 class="w-3 h-3 text-accent" />
+                <span class="text-[11px] font-mono font-semibold text-ink-primary">{{ addressCount }}</span>
+                <span class="text-[10px] text-ink-tertiary">buildings</span>
+            </div>
+
+            <!-- Tap hint (when no addresses loaded) -->
+            <div
+                v-if="addressCount === 0 && !loadingNearby"
+                class="absolute bottom-4 left-1/2 -translate-x-1/2 z-10 flex items-center gap-2
+                       px-4 py-2.5 rounded-[4px] bg-surface-card/90 border border-border-default backdrop-blur-sm"
+            >
+                <MapPin class="w-3.5 h-3.5 text-accent" />
+                <span class="text-[12px] text-ink-secondary">Tap any area to scan for buildings</span>
             </div>
 
             <!-- Building info window -->
@@ -177,7 +250,6 @@ function goToMyLocation() {
                             </button>
                         </div>
 
-                        <!-- Voter Count -->
                         <div class="flex items-center justify-between mt-3 pt-3 border-t border-border-subtle">
                             <div class="flex items-center gap-2">
                                 <Users class="w-4 h-4 text-ink-tertiary" />
@@ -222,7 +294,6 @@ function goToMyLocation() {
                        bg-surface-card border-l lg:border-l border-border-default z-40 flex flex-col
                        shadow-2xl lg:shadow-none"
             >
-                <!-- Panel Header -->
                 <div class="flex items-center justify-between px-4 py-3 border-b border-border-default">
                     <div class="flex items-center gap-2 flex-1 min-w-0">
                         <Building2 class="w-4 h-4 text-accent shrink-0" />
@@ -244,7 +315,6 @@ function goToMyLocation() {
                     </button>
                 </div>
 
-                <!-- Residents List -->
                 <div class="flex-1 overflow-y-auto">
                     <div v-if="selectedBuilding.voters.length === 0" class="px-4 py-12 text-center">
                         <p class="text-[13px] text-ink-muted">No residents found</p>
@@ -257,7 +327,6 @@ function goToMyLocation() {
                         class="flex items-center gap-3 px-4 py-3 border-b border-border-subtle
                                hover:bg-surface-elevated transition-colors cursor-pointer min-h-[56px]"
                     >
-                        <!-- Photo -->
                         <div class="w-9 h-9 rounded-[4px] bg-surface-elevated flex items-center justify-center shrink-0 overflow-hidden">
                             <template v-if="voter.photo && !privacy.isLocked">
                                 <img :src="voter.photo" class="w-full h-full object-cover" />
@@ -270,7 +339,6 @@ function goToMyLocation() {
                             </span>
                         </div>
 
-                        <!-- Info -->
                         <div class="flex-1 min-w-0">
                             <p class="text-[13px] font-medium text-ink-primary truncate">
                                 {{ displayName(voter.name) }}

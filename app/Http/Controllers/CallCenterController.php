@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CallLog;
 use App\Models\Party;
 use App\Models\Voter;
 use App\Models\VoterBox;
@@ -35,10 +36,22 @@ class CallCenterController extends Controller
         $parties = Party::orderBy('name')->get(['id', 'name']);
         $voterBoxes = VoterBox::with('island.atoll')->orderBy('box_name')->get();
 
+        // Due callbacks: callbacks where callback_at <= now
+        $dueCallbacks = CallLog::query()
+            ->whereNotNull('callback_at')
+            ->where('callback_at', '<=', now())
+            ->where('user_id', $request->user()->id)
+            ->with(['voter.party', 'voter.island.atoll', 'voter.voterBox'])
+            ->orderBy('callback_at')
+            ->limit(20)
+            ->get();
+
         return Inertia::render('CallCenter/Index', [
             'voters' => $voters,
             'parties' => $parties,
             'voterBoxes' => $voterBoxes,
+            'dueCallbacks' => $dueCallbacks,
+            'outcomeOptions' => CallLog::OUTCOME_LABELS,
             'filters' => $request->only(['search', 'party_id', 'age_min', 'age_max', 'voter_box_id', 'gender']),
         ]);
     }
@@ -73,5 +86,46 @@ class CallCenterController extends Controller
             ->first();
 
         return response()->json(['interaction' => $interaction]);
+    }
+
+    public function logCall(Request $request, string $voterId): JsonResponse
+    {
+        $request->validate([
+            'outcome' => ['required', 'string', 'in:' . implode(',', CallLog::ALL_OUTCOMES)],
+            'notes' => ['nullable', 'string', 'max:2000'],
+            'callback_at' => ['nullable', 'date', 'after:now'],
+        ]);
+
+        $callLog = CallLog::create([
+            'voter_id' => $voterId,
+            'user_id' => $request->user()->id,
+            'outcome' => $request->input('outcome'),
+            'notes' => $request->input('notes'),
+            'callback_at' => $request->input('callback_at'),
+        ]);
+
+        return response()->json(['call_log' => $callLog->load('voter')]);
+    }
+
+    public function callHistory(Request $request, string $voterId): JsonResponse
+    {
+        $logs = CallLog::where('voter_id', $voterId)
+            ->where('user_id', $request->user()->id)
+            ->orderByDesc('created_at')
+            ->limit(10)
+            ->get();
+
+        return response()->json(['call_logs' => $logs]);
+    }
+
+    public function dismissCallback(Request $request, CallLog $callLog): JsonResponse
+    {
+        if ($callLog->user_id !== $request->user()->id) {
+            return response()->json(['message' => 'Unauthorized'], 403);
+        }
+
+        $callLog->update(['callback_at' => null]);
+
+        return response()->json(['message' => 'Callback dismissed.']);
     }
 }

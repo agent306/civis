@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AddressController;
+use App\Http\Controllers\AdminController;
 use App\Http\Controllers\Auth\GoogleController;
 use App\Http\Controllers\CallCenterController;
 use App\Http\Controllers\ConflictController;
@@ -40,6 +41,7 @@ Route::middleware(['auth', 'whitelisted'])->group(function () {
 
     // Door to Door (Field Operative)
     Route::get('/field', [FieldOperativeController::class, 'index'])->name('field.index');
+    Route::get('/field/nearby', [FieldOperativeController::class, 'nearbyAddresses'])->name('field.nearby');
     Route::get('/field/building/{address}', [FieldOperativeController::class, 'buildingVoters'])->name('field.building');
     Route::post('/field/interaction/{voter}', [FieldOperativeController::class, 'voterInteraction'])->name('field.interaction');
     Route::get('/field/interaction/{voter}', [FieldOperativeController::class, 'getInteraction'])->name('field.interaction.get');
@@ -48,6 +50,17 @@ Route::middleware(['auth', 'whitelisted'])->group(function () {
     Route::get('/callcenter', [CallCenterController::class, 'index'])->name('callcenter.index');
     Route::post('/callcenter/interaction/{voter}', [CallCenterController::class, 'voterInteraction'])->name('callcenter.interaction');
     Route::get('/callcenter/interaction/{voter}', [CallCenterController::class, 'getInteraction'])->name('callcenter.interaction.get');
+    Route::post('/callcenter/call-log/{voter}', [CallCenterController::class, 'logCall'])->name('callcenter.call-log');
+    Route::get('/callcenter/call-history/{voter}', [CallCenterController::class, 'callHistory'])->name('callcenter.call-history');
+    Route::post('/callcenter/callback/{callLog}/dismiss', [CallCenterController::class, 'dismissCallback'])->name('callcenter.callback.dismiss');
+
+    // Admin
+    Route::get('/admin/users', [AdminController::class, 'users'])->name('admin.users');
+    Route::post('/admin/users/{user}/roles', [AdminController::class, 'updateRoles'])->name('admin.users.roles');
+    Route::get('/admin/whitelist', [AdminController::class, 'whitelist'])->name('admin.whitelist');
+    Route::post('/admin/whitelist', [AdminController::class, 'addWhitelist'])->name('admin.whitelist.add');
+    Route::put('/admin/whitelist/{authorizedUser}', [AdminController::class, 'updateWhitelist'])->name('admin.whitelist.update');
+    Route::delete('/admin/whitelist/{authorizedUser}', [AdminController::class, 'removeWhitelist'])->name('admin.whitelist.remove');
 
     // Voting Day Observer
     Route::get('/observer', [ObserverController::class, 'index'])->name('observer.index');

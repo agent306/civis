@@ -8,18 +8,20 @@ export interface User {
     active_operational_role: OperationalRole | null;
 }
 
-export type OperationalRole = 'door_to_door' | 'call_center' | 'voting_day_observer';
+export type OperationalRole = 'door_to_door' | 'call_center' | 'voting_day_observer' | 'admin';
 
 export const OPERATIONAL_ROLE_LABELS: Record<OperationalRole, string> = {
     door_to_door: 'Door to Door',
     call_center: 'Call Center',
     voting_day_observer: 'Voting Day Observer',
+    admin: 'Admin',
 };
 
 export const OPERATIONAL_ROLE_ICONS = {
     door_to_door: 'Footprints',
     call_center: 'Headphones',
     voting_day_observer: 'ClipboardCheck',
+    admin: 'ShieldCheck',
 } as const;
 
 export interface Party {
@@ -181,4 +183,46 @@ export interface BuildingData {
     address: Address;
     voters: Voter[];
     total_count: number;
+}
+
+export type CallOutcome = 'convinced' | 'needs_convincing' | 'deal_made' | 'already_convinced';
+
+export const CALL_OUTCOME_LABELS: Record<CallOutcome, string> = {
+    convinced: 'Convinced',
+    needs_convincing: 'Needs Convincing',
+    deal_made: 'Deal Made',
+    already_convinced: 'Already Convinced',
+};
+
+export interface CallLog {
+    id: number;
+    voter_id: string;
+    user_id: number;
+    outcome: CallOutcome;
+    notes: string | null;
+    callback_at: string | null;
+    created_at: string;
+    updated_at: string;
+    voter?: Voter;
+}
+
+export interface AuthorizedUserEntry {
+    id: number;
+    email: string;
+    role: 'admin' | 'staff' | 'viewer';
+    created_at: string;
+    updated_at: string;
+}
+
+export interface AdminUser {
+    id: number;
+    name: string;
+    email: string;
+    avatar: string | null;
+    role: 'admin' | 'staff' | 'viewer';
+    operational_roles: Array<{
+        id: number;
+        role: OperationalRole;
+        assigned_box_id: number | null;
+    }>;
 }

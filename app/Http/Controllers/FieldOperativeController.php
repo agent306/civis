@@ -14,14 +14,41 @@ class FieldOperativeController extends Controller
 {
     public function index(Request $request): Response
     {
+        return Inertia::render('Field/Index');
+    }
+
+    public function nearbyAddresses(Request $request): JsonResponse
+    {
+        $request->validate([
+            'lat' => ['required', 'numeric', 'between:-90,90'],
+            'lng' => ['required', 'numeric', 'between:-180,180'],
+            'radius' => ['nullable', 'numeric', 'min:50', 'max:5000'],
+        ]);
+
+        $lat = (float) $request->input('lat');
+        $lng = (float) $request->input('lng');
+        $radius = (float) $request->input('radius', 500);
+
         $addresses = Address::query()
             ->with(['district', 'island'])
             ->whereNotNull('lat')
             ->whereNotNull('lng')
+            ->selectRaw('*, (
+                6371000 * acos(
+                    cos(radians(?)) * cos(radians(lat)) *
+                    cos(radians(lng) - radians(?)) +
+                    sin(radians(?)) * sin(radians(lat))
+                )
+            ) AS distance', [$lat, $lng, $lat])
+            ->havingRaw('distance <= ?', [$radius])
+            ->orderBy('distance')
+            ->limit(100)
             ->get();
 
-        return Inertia::render('Field/Index', [
+        return response()->json([
             'addresses' => $addresses,
+            'center' => ['lat' => $lat, 'lng' => $lng],
+            'radius' => $radius,
         ]);
     }
 

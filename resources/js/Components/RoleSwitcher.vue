@@ -8,7 +8,7 @@ import {
     ListboxOption,
 } from '@headlessui/vue';
 import {
-    Footprints, Headphones, ClipboardCheck,
+    Footprints, Headphones, ClipboardCheck, ShieldCheck,
     ChevronDown, Check,
 } from 'lucide-vue-next';
 import type { PageProps, OperationalRole } from '@/types';
@@ -24,6 +24,7 @@ const iconMap: Record<OperationalRole, typeof Footprints> = {
     door_to_door: Footprints,
     call_center: Headphones,
     voting_day_observer: ClipboardCheck,
+    admin: ShieldCheck,
 };
 
 const switching = ref(false);

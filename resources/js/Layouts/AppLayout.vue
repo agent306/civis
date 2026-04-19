@@ -6,7 +6,7 @@ import RoleSwitcher from '@/Components/RoleSwitcher.vue';
 import {
     Shield, ShieldOff, LogOut, Users, MapPin,
     Upload, Menu, X, LayoutDashboard,
-    Footprints, Headphones, ClipboardCheck,
+    Footprints, Headphones, ClipboardCheck, ShieldCheck,
 } from 'lucide-vue-next';
 import type { PageProps, OperationalRole } from '@/types';
 
@@ -32,16 +32,26 @@ const baseNavItems = [
     { name: 'Import', href: '/import', icon: Upload },
 ];
 
+const adminNavItems = [
+    { name: 'Users', href: '/admin/users', icon: Users },
+    { name: 'Whitelist', href: '/admin/whitelist', icon: ShieldCheck },
+];
+
 const roleNavItems: Record<OperationalRole, Array<{ name: string; href: string; icon: typeof Footprints }>> = {
     door_to_door: [{ name: 'Field Ops', href: '/field', icon: Footprints }],
     call_center: [{ name: 'Call Center', href: '/callcenter', icon: Headphones }],
     voting_day_observer: [{ name: 'Observer', href: '/observer', icon: ClipboardCheck }],
+    admin: [],
 };
 
 const navItems = computed(() => {
     const items = [...baseNavItems];
     if (activeRole.value && roleNavItems[activeRole.value]) {
         items.push(...roleNavItems[activeRole.value]);
+    }
+    // Admin users always see admin nav
+    if (user.value?.role === 'admin') {
+        items.push(...adminNavItems);
     }
     return items;
 });

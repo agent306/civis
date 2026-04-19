@@ -6,15 +6,18 @@ const props = defineProps<{
     selectedAddress?: Address | null;
     addresses?: Address[];
     compact?: boolean;
+    lazyLoad?: boolean;
 }>();
 
 const emit = defineEmits<{
     (e: 'marker-click', address: Address): void;
+    (e: 'map-tap', latlng: { lat: number; lng: number }): void;
 }>();
 
 const mapContainer = ref<HTMLDivElement>();
 let map: L.Map | null = null;
 let markerGroup: L.LayerGroup | null = null;
+let tapMarker: L.CircleMarker | null = null;
 
 declare const L: typeof import('leaflet');
 
@@ -53,14 +56,29 @@ onMounted(async () => {
 
     markerGroup = L.layerGroup().addTo(map);
 
-    if (props.addresses?.length) {
+    // If lazyLoad mode, listen for map clicks to emit tap events
+    if (props.lazyLoad) {
+        map.on('click', (e: L.LeafletMouseEvent) => {
+            emit('map-tap', { lat: e.latlng.lat, lng: e.latlng.lng });
+        });
+    }
+
+    // If addresses are provided directly (non-lazy mode), render them
+    if (!props.lazyLoad && props.addresses?.length) {
         renderMarkers(props.addresses);
     }
 });
 
 function renderMarkers(addresses: Address[]) {
     if (!map || !markerGroup) return;
+    // Clear all existing markers before rendering new ones
     markerGroup.clearLayers();
+
+    // Remove previous tap indicator
+    if (tapMarker) {
+        map.removeLayer(tapMarker);
+        tapMarker = null;
+    }
 
     addresses.forEach((addr) => {
         if (addr.lat && addr.lng) {
@@ -69,10 +87,29 @@ function renderMarkers(addresses: Address[]) {
                 `<div style="direction: rtl; font-family: 'AK Rasmee', 'Noto Sans Thaana', sans-serif; margin-bottom: 2px;">${addr.name_dv}</div><div style="font-family: 'Inter', sans-serif; font-size: 11px; color: #999;">${addr.name}</div>`,
                 { direction: 'top', className: 'civis-tooltip' }
             );
-            marker.on('click', () => emit('marker-click', addr));
+            marker.on('click', (e: L.LeafletMouseEvent) => {
+                L.DomEvent.stopPropagation(e);
+                emit('marker-click', addr);
+            });
             markerGroup!.addLayer(marker);
         }
     });
+}
+
+function showTapIndicator(lat: number, lng: number, radius: number) {
+    if (!map) return;
+    // Remove previous tap indicator
+    if (tapMarker) {
+        map.removeLayer(tapMarker);
+    }
+    tapMarker = L.circle([lat, lng], {
+        radius,
+        color: '#D4A574',
+        fillColor: '#D4A574',
+        fillOpacity: 0.08,
+        weight: 1,
+        opacity: 0.3,
+    }).addTo(map);
 }
 
 watch(() => props.selectedAddress, (addr) => {
@@ -102,8 +139,21 @@ watch(() => props.addresses, (addrs) => {
 });
 
 defineExpose({
-    flyTo(lat: number, lng: number) {
-        map?.flyTo([lat, lng], 18, { animate: true, duration: 1.5, easeLinearity: 0.15 });
+    flyTo(lat: number, lng: number, zoom?: number) {
+        map?.flyTo([lat, lng], zoom ?? 18, { animate: true, duration: 1.5, easeLinearity: 0.15 });
+    },
+    setMarkers(addresses: Address[]) {
+        renderMarkers(addresses);
+    },
+    clearMarkers() {
+        markerGroup?.clearLayers();
+        if (tapMarker && map) {
+            map.removeLayer(tapMarker);
+            tapMarker = null;
+        }
+    },
+    showRadius(lat: number, lng: number, radius: number) {
+        showTapIndicator(lat, lng, radius);
     },
 });
 </script>
