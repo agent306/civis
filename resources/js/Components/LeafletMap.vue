@@ -8,6 +8,10 @@ const props = defineProps<{
     compact?: boolean;
 }>();
 
+const emit = defineEmits<{
+    (e: 'marker-click', address: Address): void;
+}>();
+
 const mapContainer = ref<HTMLDivElement>();
 let map: L.Map | null = null;
 let markerGroup: L.LayerGroup | null = null;
@@ -65,6 +69,7 @@ function renderMarkers(addresses: Address[]) {
                 `<div style="direction: rtl; font-family: 'AK Rasmee', 'Noto Sans Thaana', sans-serif; margin-bottom: 2px;">${addr.name_dv}</div><div style="font-family: 'Inter', sans-serif; font-size: 11px; color: #999;">${addr.name}</div>`,
                 { direction: 'top', className: 'civis-tooltip' }
             );
+            marker.on('click', () => emit('marker-click', addr));
             markerGroup!.addLayer(marker);
         }
     });

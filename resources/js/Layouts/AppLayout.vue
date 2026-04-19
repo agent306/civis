@@ -2,17 +2,20 @@
 import { usePage, Link, router } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 import { usePrivacyStore } from '@/stores/privacy';
+import RoleSwitcher from '@/Components/RoleSwitcher.vue';
 import {
     Shield, ShieldOff, LogOut, Users, MapPin,
     Upload, Menu, X, LayoutDashboard,
+    Footprints, Headphones, ClipboardCheck,
 } from 'lucide-vue-next';
-import type { PageProps } from '@/types';
+import type { PageProps, OperationalRole } from '@/types';
 
 const page = usePage<PageProps>();
 const privacy = usePrivacyStore();
 const mobileMenuOpen = ref(false);
 
 const user = computed(() => page.props.auth.user);
+const activeRole = computed(() => user.value?.active_operational_role ?? null);
 
 function togglePrivacy() {
     privacy.toggle(user.value);
@@ -22,12 +25,26 @@ function logout() {
     router.post('/logout');
 }
 
-const navItems = [
+const baseNavItems = [
     { name: 'Dashboard', href: '/', icon: LayoutDashboard },
     { name: 'Voters', href: '/voters', icon: Users },
     { name: 'Addresses', href: '/addresses', icon: MapPin },
     { name: 'Import', href: '/import', icon: Upload },
 ];
+
+const roleNavItems: Record<OperationalRole, Array<{ name: string; href: string; icon: typeof Footprints }>> = {
+    door_to_door: [{ name: 'Field Ops', href: '/field', icon: Footprints }],
+    call_center: [{ name: 'Call Center', href: '/callcenter', icon: Headphones }],
+    voting_day_observer: [{ name: 'Observer', href: '/observer', icon: ClipboardCheck }],
+};
+
+const navItems = computed(() => {
+    const items = [...baseNavItems];
+    if (activeRole.value && roleNavItems[activeRole.value]) {
+        items.push(...roleNavItems[activeRole.value]);
+    }
+    return items;
+});
 
 const currentPath = computed(() => {
     const url = page.url;
@@ -77,8 +94,10 @@ function isActive(href: string): boolean {
                     </nav>
                 </div>
 
-                <!-- Right: Privacy + User -->
+                <!-- Right: Role Switcher + Privacy + User -->
                 <div class="flex items-center gap-1.5">
+                    <RoleSwitcher />
+
                     <button
                         @click="togglePrivacy"
                         class="flex items-center gap-1.5 px-2 py-1.5 rounded-[4px] text-[11px] font-medium tracking-wide transition-colors duration-150 min-h-[32px]"

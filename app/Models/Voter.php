@@ -38,4 +38,20 @@ class Voter extends Model
     {
         return $this->belongsTo(VoterBox::class);
     }
+
+    /**
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany<VoterInteraction, $this>
+     */
+    public function interactions(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(VoterInteraction::class, 'voter_id', 'voter_id');
+    }
+
+    /**
+     * @return \Illuminate\Database\Eloquent\Relations\HasOne<VoterAttendance, $this>
+     */
+    public function attendance(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(VoterAttendance::class, 'voter_id', 'voter_id');
+    }
 }

@@ -13,7 +13,7 @@ describe('privacy store', () => {
 
         expect(store.isLocked).toBe(true);
 
-        store.toggle({ id: 1, name: 'Admin', email: 'a@b.com', avatar: null, role: 'admin' });
+        store.toggle({ id: 1, name: 'Admin', email: 'a@b.com', avatar: null, role: 'admin', operational_roles: [], active_operational_role: null });
         expect(store.isLocked).toBe(false);
         expect(localStorage.getItem('civis-privacy-locked')).toBe('false');
 
@@ -28,7 +28,7 @@ describe('privacy store', () => {
 
         expect(store.isLocked).toBe(true);
 
-        const result = store.toggle({ id: 2, name: 'Viewer', email: 'v@b.com', avatar: null, role: 'viewer' });
+        const result = store.toggle({ id: 2, name: 'Viewer', email: 'v@b.com', avatar: null, role: 'viewer', operational_roles: [], active_operational_role: null });
         expect(result).toBe(false);
         expect(store.isLocked).toBe(true);
     });
@@ -38,7 +38,7 @@ describe('privacy store', () => {
 
         expect(store.isLocked).toBe(true);
 
-        const result = store.toggle({ id: 1, name: 'Admin', email: 'a@b.com', avatar: null, role: 'admin' });
+        const result = store.toggle({ id: 1, name: 'Admin', email: 'a@b.com', avatar: null, role: 'admin', operational_roles: [], active_operational_role: null });
         expect(result).toBe(true);
         expect(store.isLocked).toBe(false);
     });
@@ -46,7 +46,7 @@ describe('privacy store', () => {
     test('staff role can toggle privacy shield', () => {
         const store = usePrivacyStore();
 
-        const result = store.toggle({ id: 3, name: 'Staff', email: 's@b.com', avatar: null, role: 'staff' });
+        const result = store.toggle({ id: 3, name: 'Staff', email: 's@b.com', avatar: null, role: 'staff', operational_roles: [], active_operational_role: null });
         expect(result).toBe(true);
         expect(store.isLocked).toBe(false);
     });

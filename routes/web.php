@@ -2,9 +2,13 @@
 
 use App\Http\Controllers\AddressController;
 use App\Http\Controllers\Auth\GoogleController;
+use App\Http\Controllers\CallCenterController;
 use App\Http\Controllers\ConflictController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\FieldOperativeController;
 use App\Http\Controllers\ImportController;
+use App\Http\Controllers\ObserverController;
+use App\Http\Controllers\RoleController;
 use App\Http\Controllers\VoterController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -30,4 +34,23 @@ Route::middleware(['auth', 'whitelisted'])->group(function () {
     Route::post('/import', [ImportController::class, 'upload'])->name('import.upload');
     Route::get('/import/conflicts/{batch}', [ConflictController::class, 'index'])->name('import.conflicts');
     Route::post('/import/conflicts/resolve', [ConflictController::class, 'resolve'])->name('import.conflicts.resolve');
+
+    // Role switching
+    Route::post('/role/switch', [RoleController::class, 'switch'])->name('role.switch');
+
+    // Door to Door (Field Operative)
+    Route::get('/field', [FieldOperativeController::class, 'index'])->name('field.index');
+    Route::get('/field/building/{address}', [FieldOperativeController::class, 'buildingVoters'])->name('field.building');
+    Route::post('/field/interaction/{voter}', [FieldOperativeController::class, 'voterInteraction'])->name('field.interaction');
+    Route::get('/field/interaction/{voter}', [FieldOperativeController::class, 'getInteraction'])->name('field.interaction.get');
+
+    // Call Center (Phone Operative)
+    Route::get('/callcenter', [CallCenterController::class, 'index'])->name('callcenter.index');
+    Route::post('/callcenter/interaction/{voter}', [CallCenterController::class, 'voterInteraction'])->name('callcenter.interaction');
+    Route::get('/callcenter/interaction/{voter}', [CallCenterController::class, 'getInteraction'])->name('callcenter.interaction.get');
+
+    // Voting Day Observer
+    Route::get('/observer', [ObserverController::class, 'index'])->name('observer.index');
+    Route::post('/observer/vote/{voter}', [ObserverController::class, 'markVoted'])->name('observer.vote');
+    Route::get('/observer/tally/{box}', [ObserverController::class, 'tally'])->name('observer.tally');
 });

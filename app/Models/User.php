@@ -6,6 +6,7 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -37,5 +38,33 @@ class User extends Authenticatable
     public function isViewer(): bool
     {
         return $this->role === 'viewer';
+    }
+
+    public function operationalRoles(): HasMany
+    {
+        return $this->hasMany(UserOperationalRole::class);
+    }
+
+    public function voterInteractions(): HasMany
+    {
+        return $this->hasMany(VoterInteraction::class);
+    }
+
+    public function voterAttendances(): HasMany
+    {
+        return $this->hasMany(VoterAttendance::class, 'marked_by');
+    }
+
+    public function hasOperationalRole(string $role): bool
+    {
+        return $this->operationalRoles()->where('role', $role)->exists();
+    }
+
+    /**
+     * @return array<string>
+     */
+    public function getOperationalRoleNames(): array
+    {
+        return $this->operationalRoles()->pluck('role')->toArray();
     }
 }

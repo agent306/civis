@@ -4,7 +4,23 @@ export interface User {
     email: string;
     avatar: string | null;
     role: 'admin' | 'staff' | 'viewer';
+    operational_roles: OperationalRole[];
+    active_operational_role: OperationalRole | null;
 }
+
+export type OperationalRole = 'door_to_door' | 'call_center' | 'voting_day_observer';
+
+export const OPERATIONAL_ROLE_LABELS: Record<OperationalRole, string> = {
+    door_to_door: 'Door to Door',
+    call_center: 'Call Center',
+    voting_day_observer: 'Voting Day Observer',
+};
+
+export const OPERATIONAL_ROLE_ICONS = {
+    door_to_door: 'Footprints',
+    call_center: 'Headphones',
+    voting_day_observer: 'ClipboardCheck',
+} as const;
 
 export interface Party {
     id: number;
@@ -119,4 +135,50 @@ export interface PageProps {
         success: string | null;
         error: string | null;
     };
+}
+
+export interface VoterInteraction {
+    id: number;
+    voter_id: string;
+    user_id: number;
+    voting_preference: string | null;
+    needs: string | null;
+    other_details: string | null;
+    created_at: string;
+    updated_at: string;
+}
+
+export interface VoterAttendance {
+    id: number;
+    voter_id: string;
+    voter_box_id: number;
+    marked_by: number;
+    voted_at: string;
+}
+
+export interface ObserverVoter {
+    voter_id: string;
+    name: string;
+    photo: string | null;
+    gender: 'M' | 'F';
+    age: number | null;
+    party: Party | null;
+    has_voted: boolean;
+    voted_at: string | null;
+}
+
+export interface TallyData {
+    total_assigned: number;
+    total_voted: number;
+    recent_votes: Array<{
+        voter_id: string;
+        voter_name: string | null;
+        voted_at: string;
+    }>;
+}
+
+export interface BuildingData {
+    address: Address;
+    voters: Voter[];
+    total_count: number;
 }
