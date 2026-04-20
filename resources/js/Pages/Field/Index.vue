@@ -5,17 +5,16 @@ import AppLayout from '@/Layouts/AppLayout.vue';
 import LeafletMap from '@/Components/LeafletMap.vue';
 import VoterInteractionModal from '@/Components/VoterInteractionModal.vue';
 import { usePrivacyStore } from '@/stores/privacy';
-import { maskName, maskID, maskPhone } from '@/utils/masker';
+import { maskName, maskID } from '@/utils/masker';
 import {
     Building2, Users, ChevronRight, MapPin,
     Loader2, X, Navigation, Crosshair, Search,
 } from 'lucide-vue-next';
-import type { Address, Voter, PageProps, BuildingData } from '@/types';
+import type { Address, Voter, BuildingData } from '@/types';
 
 defineOptions({ layout: AppLayout });
 
 const privacy = usePrivacyStore();
-const page = usePage<PageProps>();
 
 const mapRef = ref<InstanceType<typeof LeafletMap>>();
 const nearbyAddresses = ref<Address[]>([]);
