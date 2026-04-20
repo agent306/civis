@@ -77,9 +77,9 @@ function goToPage(url: string | null) {
 }
 
 const roleBadgeStyle: Record<string, string> = {
-    admin: 'text-red-400 bg-red-400/10 border-red-400/20',
-    staff: 'text-blue-400 bg-blue-400/10 border-blue-400/20',
-    viewer: 'text-zinc-400 bg-zinc-400/10 border-zinc-400/20',
+    admin: 'text-destructive bg-destructive-muted border-destructive/20',
+    staff: 'text-accent bg-accent-muted border-accent/20',
+    viewer: 'text-ink-tertiary bg-surface-elevated border-border-defaultrder-default',
 };
 </script>
 

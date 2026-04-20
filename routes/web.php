@@ -26,7 +26,13 @@ Route::middleware(['auth', 'whitelisted'])->group(function () {
     Route::get('/search', [DashboardController::class, 'search'])->name('search');
 
     Route::get('/voters', [VoterController::class, 'index'])->name('voters.index');
+    Route::get('/voters/create', [VoterController::class, 'create'])->name('voters.create');
+    Route::post('/voters', [VoterController::class, 'store'])->name('voters.store');
+    Route::get('/voters/search-addresses', [VoterController::class, 'searchAddresses'])->name('voters.search-addresses');
     Route::get('/voters/{voter}', [VoterController::class, 'show'])->name('voters.show');
+    Route::get('/voters/{voter}/edit', [VoterController::class, 'edit'])->name('voters.edit');
+    Route::put('/voters/{voter}', [VoterController::class, 'update'])->name('voters.update');
+    Route::post('/voters/{voter}/visits', [VoterController::class, 'storeVisit'])->name('voters.visits.store');
 
     Route::get('/addresses', [AddressController::class, 'index'])->name('addresses.index');
     Route::get('/addresses/{address}', [AddressController::class, 'show'])->name('addresses.show');
@@ -42,6 +48,7 @@ Route::middleware(['auth', 'whitelisted'])->group(function () {
     // Door to Door (Field Operative)
     Route::get('/field', [FieldOperativeController::class, 'index'])->name('field.index');
     Route::get('/field/nearby', [FieldOperativeController::class, 'nearbyAddresses'])->name('field.nearby');
+    Route::get('/field/search-addresses', [FieldOperativeController::class, 'searchAddresses'])->name('field.search-addresses');
     Route::get('/field/building/{address}', [FieldOperativeController::class, 'buildingVoters'])->name('field.building');
     Route::post('/field/interaction/{voter}', [FieldOperativeController::class, 'voterInteraction'])->name('field.interaction');
     Route::get('/field/interaction/{voter}', [FieldOperativeController::class, 'getInteraction'])->name('field.interaction.get');

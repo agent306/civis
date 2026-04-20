@@ -141,12 +141,7 @@ async function openVoter(voter: Voter) {
         ]);
 
         if (interactionRes.ok) {
-            const data = await interactionRes.json();
-            if (data.interaction) {
-                votingPreference.value = data.interaction.voting_preference ?? '';
-                needs.value = data.interaction.needs ?? '';
-                otherDetails.value = data.interaction.other_details ?? '';
-            }
+            // Interactions are now individual records; start fresh for new interaction
         }
 
         if (historyRes.ok) {

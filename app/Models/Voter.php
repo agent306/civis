@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 #[Fillable([
     'voter_id', 'name', 'photo', 'gender', 'mobile',
-    'party_id', 'age', 'island_id', 'address_id', 'voter_box_id',
+    'party_id', 'age', 'island_id', 'address_id', 'voter_box_id', 'notes',
 ])]
 class Voter extends Model
 {
@@ -58,5 +58,13 @@ class Voter extends Model
     public function attendance(): \Illuminate\Database\Eloquent\Relations\HasOne
     {
         return $this->hasOne(VoterAttendance::class, 'voter_id', 'voter_id');
+    }
+
+    /**
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany<CallLog, $this>
+     */
+    public function callLogs(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(CallLog::class, 'voter_id', 'voter_id');
     }
 }

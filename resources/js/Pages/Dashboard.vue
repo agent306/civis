@@ -32,6 +32,11 @@ onMounted(async () => {
     }
 });
 
+function getThemeColor(varName: string, fallback: string): string {
+    const val = getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
+    return val || fallback;
+}
+
 function onSelectAddress(address: Address & { relevance: number }) {
     selectedAddress.value = address;
 }
@@ -46,110 +51,136 @@ function formatNumber(n: number): string {
     return n.toLocaleString();
 }
 
-// Chart configurations — monochromatic palette
-const partyChartOptions = computed(() => ({
-    chart: {
-        type: 'bar' as const,
-        background: 'transparent',
-        toolbar: { show: false },
-        fontFamily: 'Inter, sans-serif',
-    },
-    plotOptions: {
-        bar: { horizontal: true, barHeight: '60%', borderRadius: 2 },
-    },
-    colors: ['#D4A574'],
-    dataLabels: { enabled: false },
-    xaxis: {
-        categories: stats.value.party_distribution.map(p => p.name),
-        labels: { style: { colors: '#666666', fontSize: '10px', fontFamily: 'Inter' } },
-        axisBorder: { color: '#222222' },
-        axisTicks: { color: '#222222' },
-    },
-    yaxis: {
-        labels: { style: { colors: '#999999', fontSize: '11px', fontFamily: 'Inter' } },
-    },
-    grid: {
-        borderColor: '#1A1A1A',
-        xaxis: { lines: { show: true } },
-        yaxis: { lines: { show: false } },
-    },
-    tooltip: {
-        theme: 'dark',
-        style: { fontSize: '11px', fontFamily: 'Inter' },
-    },
-}));
+// Chart configurations — use theme-aware colors
+const partyChartOptions = computed(() => {
+    const accent = getThemeColor('--color-accent', '#D4A574');
+    const inkTertiary = getThemeColor('--color-ink-tertiary', '#666666');
+    const inkSecondary = getThemeColor('--color-ink-secondary', '#999999');
+    const borderDefault = getThemeColor('--color-border-default', '#222222');
+    const borderSubtle = getThemeColor('--color-border-subtle', '#1A1A1A');
+    const isDark = document.documentElement.classList.contains('dark');
+
+    return {
+        chart: {
+            type: 'bar' as const,
+            background: 'transparent',
+            toolbar: { show: false },
+            fontFamily: 'Inter, sans-serif',
+        },
+        plotOptions: {
+            bar: { horizontal: true, barHeight: '60%', borderRadius: 2 },
+        },
+        colors: [accent],
+        dataLabels: { enabled: false },
+        xaxis: {
+            categories: stats.value.party_distribution.map(p => p.name),
+            labels: { style: { colors: inkTertiary, fontSize: '10px', fontFamily: 'Inter' } },
+            axisBorder: { color: borderDefault },
+            axisTicks: { color: borderDefault },
+        },
+        yaxis: {
+            labels: { style: { colors: inkSecondary, fontSize: '11px', fontFamily: 'Inter' } },
+        },
+        grid: {
+            borderColor: borderSubtle,
+            xaxis: { lines: { show: true } },
+            yaxis: { lines: { show: false } },
+        },
+        tooltip: {
+            theme: isDark ? 'dark' : 'light',
+            style: { fontSize: '11px', fontFamily: 'Inter' },
+        },
+    };
+});
 
 const partySeries = computed(() => [{
     name: 'Voters',
     data: stats.value.party_distribution.map(p => p.count),
 }]);
 
-const genderChartOptions = computed(() => ({
-    chart: {
-        type: 'donut' as const,
-        background: 'transparent',
-        fontFamily: 'Inter, sans-serif',
-    },
-    colors: ['#D4A574', '#666666'],
-    labels: stats.value.gender_distribution.map(g => g.gender === 'M' ? 'Male' : 'Female'),
-    dataLabels: { enabled: false },
-    legend: {
-        position: 'bottom' as const,
-        labels: { colors: '#999999' },
-        fontSize: '11px',
-        fontFamily: 'Inter',
-        itemMargin: { horizontal: 8 },
-    },
-    stroke: { colors: ['#121212'], width: 2 },
-    plotOptions: {
-        pie: {
-            donut: {
-                size: '70%',
-                labels: {
-                    show: true,
-                    name: { color: '#999999', fontSize: '11px', fontFamily: 'Inter' },
-                    value: { color: '#E8E8E8', fontSize: '18px', fontWeight: '600', fontFamily: 'JetBrains Mono' },
-                    total: {
+const genderChartOptions = computed(() => {
+    const accent = getThemeColor('--color-accent', '#D4A574');
+    const inkTertiary = getThemeColor('--color-ink-tertiary', '#666666');
+    const inkSecondary = getThemeColor('--color-ink-secondary', '#999999');
+    const inkPrimary = getThemeColor('--color-ink-primary', '#E8E8E8');
+    const surfaceCard = getThemeColor('--color-surface-card', '#121212');
+    const isDark = document.documentElement.classList.contains('dark');
+
+    return {
+        chart: {
+            type: 'donut' as const,
+            background: 'transparent',
+            fontFamily: 'Inter, sans-serif',
+        },
+        colors: [accent, inkTertiary],
+        labels: stats.value.gender_distribution.map(g => g.gender === 'M' ? 'Male' : 'Female'),
+        dataLabels: { enabled: false },
+        legend: {
+            position: 'bottom' as const,
+            labels: { colors: inkSecondary },
+            fontSize: '11px',
+            fontFamily: 'Inter',
+            itemMargin: { horizontal: 8 },
+        },
+        stroke: { colors: [surfaceCard], width: 2 },
+        plotOptions: {
+            pie: {
+                donut: {
+                    size: '70%',
+                    labels: {
                         show: true,
-                        label: 'Total',
-                        color: '#666666',
-                        fontSize: '10px',
-                        fontFamily: 'Inter',
-                        formatter: () => formatNumber(stats.value.total_voters),
+                        name: { color: inkSecondary, fontSize: '11px', fontFamily: 'Inter' },
+                        value: { color: inkPrimary, fontSize: '18px', fontWeight: '600', fontFamily: 'JetBrains Mono' },
+                        total: {
+                            show: true,
+                            label: 'Total',
+                            color: inkTertiary,
+                            fontSize: '10px',
+                            fontFamily: 'Inter',
+                            formatter: () => formatNumber(stats.value.total_voters),
+                        },
                     },
                 },
             },
         },
-    },
-    tooltip: { theme: 'dark', style: { fontSize: '11px', fontFamily: 'Inter' } },
-}));
+        tooltip: { theme: isDark ? 'dark' : 'light', style: { fontSize: '11px', fontFamily: 'Inter' } },
+    };
+});
 
 const genderSeries = computed(() =>
     stats.value.gender_distribution.map(g => g.count)
 );
 
-const ageChartOptions = computed(() => ({
-    chart: {
-        type: 'bar' as const,
-        background: 'transparent',
-        toolbar: { show: false },
-        fontFamily: 'Inter, sans-serif',
-    },
-    colors: ['#D4A574'],
-    plotOptions: { bar: { borderRadius: 2, columnWidth: '50%' } },
-    dataLabels: { enabled: false },
-    xaxis: {
-        categories: stats.value.age_distribution.map(a => a.bracket),
-        labels: { style: { colors: '#666666', fontSize: '10px', fontFamily: 'JetBrains Mono' } },
-        axisBorder: { color: '#222222' },
-        axisTicks: { color: '#222222' },
-    },
-    yaxis: {
-        labels: { style: { colors: '#666666', fontSize: '10px', fontFamily: 'JetBrains Mono' } },
-    },
-    grid: { borderColor: '#1A1A1A', yaxis: { lines: { show: true } }, xaxis: { lines: { show: false } } },
-    tooltip: { theme: 'dark', style: { fontSize: '11px', fontFamily: 'Inter' } },
-}));
+const ageChartOptions = computed(() => {
+    const accent = getThemeColor('--color-accent', '#D4A574');
+    const inkTertiary = getThemeColor('--color-ink-tertiary', '#666666');
+    const borderDefault = getThemeColor('--color-border-default', '#222222');
+    const borderSubtle = getThemeColor('--color-border-subtle', '#1A1A1A');
+    const isDark = document.documentElement.classList.contains('dark');
+
+    return {
+        chart: {
+            type: 'bar' as const,
+            background: 'transparent',
+            toolbar: { show: false },
+            fontFamily: 'Inter, sans-serif',
+        },
+        colors: [accent],
+        plotOptions: { bar: { borderRadius: 2, columnWidth: '50%' } },
+        dataLabels: { enabled: false },
+        xaxis: {
+            categories: stats.value.age_distribution.map(a => a.bracket),
+            labels: { style: { colors: inkTertiary, fontSize: '10px', fontFamily: 'JetBrains Mono' } },
+            axisBorder: { color: borderDefault },
+            axisTicks: { color: borderDefault },
+        },
+        yaxis: {
+            labels: { style: { colors: inkTertiary, fontSize: '10px', fontFamily: 'JetBrains Mono' } },
+        },
+        grid: { borderColor: borderSubtle, yaxis: { lines: { show: true } }, xaxis: { lines: { show: false } } },
+        tooltip: { theme: isDark ? 'dark' : 'light', style: { fontSize: '11px', fontFamily: 'Inter' } },
+    };
+});
 
 const ageSeries = computed(() => [{
     name: 'Voters',

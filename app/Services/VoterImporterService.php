@@ -486,13 +486,36 @@ class VoterImporterService
             return $this->addressCache[$cacheKey];
         }
 
+        // First try exact case-insensitive match on the same island
         $matches = Address::where('island_id', $islandId)
             ->where(function ($q) use ($houseName) {
-                $q->where('name', $houseName)
-                  ->orWhere('name_dv', $houseName);
+                $q->whereRaw('LOWER(name) = LOWER(?)', [$houseName])
+                  ->orWhereRaw('LOWER(name_dv) = ?', [$houseName]);
             })
             ->limit(10)
             ->get(['id', 'name', 'name_dv']);
+
+        // If no exact match, try trigram similarity fallback
+        if ($matches->isEmpty()) {
+            $matches = Address::where('island_id', $islandId)
+                ->where(function ($q) use ($houseName) {
+                    $q->whereRaw('name % ?', [$houseName])
+                      ->orWhereRaw('name_dv % ?', [$houseName]);
+                })
+                ->orderByRaw('similarity(name, ?) DESC', [$houseName])
+                ->limit(10)
+                ->get(['id', 'name', 'name_dv']);
+        }
+
+        // If still no match, try without island constraint (address may have different island_id)
+        if ($matches->isEmpty()) {
+            $matches = Address::where(function ($q) use ($houseName) {
+                    $q->whereRaw('LOWER(name) = LOWER(?)', [$houseName])
+                      ->orWhereRaw('LOWER(name_dv) = ?', [$houseName]);
+                })
+                ->limit(10)
+                ->get(['id', 'name', 'name_dv']);
+        }
 
         if ($matches->count() === 1) {
             $result = ['address_id' => $matches->first()->id, 'ambiguous' => false, 'candidates' => null];

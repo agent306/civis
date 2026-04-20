@@ -86,6 +86,7 @@ export interface Voter {
     island_id: number | null;
     address_id: string | null;
     voter_box_id: number | null;
+    notes: string | null;
     party?: Party | null;
     island?: Island | null;
     address?: Address | null;
@@ -154,8 +155,11 @@ export interface VoterInteraction {
     voting_preference: string | null;
     needs: string | null;
     other_details: string | null;
+    visit_type: string | null;
+    visited_at: string | null;
     created_at: string;
     updated_at: string;
+    user?: User;
 }
 
 export interface VoterAttendance {
@@ -212,6 +216,7 @@ export interface CallLog {
     created_at: string;
     updated_at: string;
     voter?: Voter;
+    user?: User;
 }
 
 export interface AuthorizedUserEntry {

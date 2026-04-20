@@ -64,28 +64,26 @@ class CallCenterController extends Controller
             'other_details' => ['nullable', 'string', 'max:1000'],
         ]);
 
-        $interaction = VoterInteraction::updateOrCreate(
-            [
-                'voter_id' => $voterId,
-                'user_id' => $request->user()->id,
-            ],
-            [
-                'voting_preference' => $request->input('voting_preference'),
-                'needs' => $request->input('needs'),
-                'other_details' => $request->input('other_details'),
-            ]
-        );
+        $interaction = VoterInteraction::create([
+            'voter_id' => $voterId,
+            'user_id' => $request->user()->id,
+            'voting_preference' => $request->input('voting_preference'),
+            'needs' => $request->input('needs'),
+            'other_details' => $request->input('other_details'),
+        ]);
 
         return response()->json(['interaction' => $interaction]);
     }
 
     public function getInteraction(Request $request, string $voterId): JsonResponse
     {
-        $interaction = VoterInteraction::where('voter_id', $voterId)
+        $interactions = VoterInteraction::where('voter_id', $voterId)
             ->where('user_id', $request->user()->id)
-            ->first();
+            ->with('user')
+            ->orderByDesc('created_at')
+            ->get();
 
-        return response()->json(['interaction' => $interaction]);
+        return response()->json(['interactions' => $interactions]);
     }
 
     public function logCall(Request $request, string $voterId): JsonResponse

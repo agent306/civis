@@ -69,6 +69,29 @@ class FieldOperativeController extends Controller
         ]);
     }
 
+    public function searchAddresses(Request $request): JsonResponse
+    {
+        $request->validate([
+            'q' => ['nullable', 'string', 'max:100'],
+        ]);
+
+        $q = trim($request->input('q', ''));
+
+        if (mb_strlen($q) < 2) {
+            return response()->json(['addresses' => []]);
+        }
+
+        $addresses = DB::select("
+            SELECT id, name, name_dv, lat, lng, road, road_dv, postalcode
+            FROM addresses
+            WHERE name % ? OR name_dv % ? OR road % ?
+            ORDER BY similarity(name, ?) DESC
+            LIMIT 10
+        ", [$q, $q, $q, $q]);
+
+        return response()->json(['addresses' => $addresses]);
+    }
+
     public function buildingVoters(Address $address): JsonResponse
     {
         $voters = Voter::query()
@@ -90,29 +113,30 @@ class FieldOperativeController extends Controller
             'voting_preference' => ['nullable', 'string', 'max:1000'],
             'needs' => ['nullable', 'string', 'max:1000'],
             'other_details' => ['nullable', 'string', 'max:1000'],
+            'visit_type' => ['nullable', 'string', 'max:50'],
         ]);
 
-        $interaction = VoterInteraction::updateOrCreate(
-            [
-                'voter_id' => $voterId,
-                'user_id' => $request->user()->id,
-            ],
-            [
-                'voting_preference' => $request->input('voting_preference'),
-                'needs' => $request->input('needs'),
-                'other_details' => $request->input('other_details'),
-            ]
-        );
+        $interaction = VoterInteraction::create([
+            'voter_id' => $voterId,
+            'user_id' => $request->user()->id,
+            'voting_preference' => $request->input('voting_preference'),
+            'needs' => $request->input('needs'),
+            'other_details' => $request->input('other_details'),
+            'visit_type' => $request->input('visit_type', 'door_to_door'),
+            'visited_at' => now(),
+        ]);
 
         return response()->json(['interaction' => $interaction]);
     }
 
     public function getInteraction(Request $request, string $voterId): JsonResponse
     {
-        $interaction = VoterInteraction::where('voter_id', $voterId)
+        $interactions = VoterInteraction::where('voter_id', $voterId)
             ->where('user_id', $request->user()->id)
-            ->first();
+            ->with('user')
+            ->orderByDesc('created_at')
+            ->get();
 
-        return response()->json(['interaction' => $interaction]);
+        return response()->json(['interactions' => $interactions]);
     }
 }

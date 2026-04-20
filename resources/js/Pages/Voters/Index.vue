@@ -4,7 +4,7 @@ import { ref, watch, computed } from 'vue';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import PrivacyLayer from '@/Components/PrivacyLayer.vue';
 import { maskName, maskID, maskPhone } from '@/utils/masker';
-import { Search, ChevronLeft, ChevronRight, User } from 'lucide-vue-next';
+import { Search, ChevronLeft, ChevronRight, User, Plus } from 'lucide-vue-next';
 import type { Voter, PaginatedData } from '@/types';
 
 defineOptions({ layout: AppLayout });
@@ -45,7 +45,16 @@ const pageInfo = computed(() => {
                     {{ props.voters.total.toLocaleString() }}
                 </span>
             </div>
-            <span v-if="voters.data.length" class="text-[11px] text-ink-muted font-mono">{{ pageInfo }}</span>
+            <div class="flex items-center gap-2">
+                <Link
+                    href="/voters/create"
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 text-[12px] font-medium text-accent bg-accent-muted hover:bg-accent/20 rounded-[4px] transition-colors min-h-[36px]"
+                >
+                    <Plus class="w-3 h-3" />
+                    Add Voter
+                </Link>
+                <span v-if="voters.data.length" class="text-[11px] text-ink-muted font-mono">{{ pageInfo }}</span>
+            </div>
         </div>
 
         <!-- Search -->

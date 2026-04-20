@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ref, onMounted, watch } from 'vue';
+import { ref, computed, onMounted, watch } from 'vue';
+import { useThemeStore } from '@/stores/theme';
 import type { Address } from '@/types';
 
 const props = defineProps<{
@@ -14,10 +15,25 @@ const emit = defineEmits<{
     (e: 'map-tap', latlng: { lat: number; lng: number }): void;
 }>();
 
+const theme = useThemeStore();
+
+const isDark = computed(() => {
+    if (theme.mode === 'system') {
+        return window.matchMedia('(prefers-color-scheme: dark)').matches;
+    }
+    return theme.mode === 'dark';
+});
+
+const TILE_URLS = {
+    dark: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
+    light: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
+} as const;
+
 const mapContainer = ref<HTMLDivElement>();
 let map: L.Map | null = null;
 let markerGroup: L.LayerGroup | null = null;
 let tapMarker: L.CircleMarker | null = null;
+let tileLayer: L.TileLayer | null = null;
 
 declare const L: typeof import('leaflet');
 
@@ -49,7 +65,7 @@ onMounted(async () => {
         L.control.zoom({ position: 'topright' }).addTo(map);
     }
 
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+    tileLayer = L.tileLayer(isDark.value ? TILE_URLS.dark : TILE_URLS.light, {
         attribution: '&copy; OpenStreetMap &copy; CARTO',
         maxZoom: 20,
     }).addTo(map);
@@ -66,6 +82,18 @@ onMounted(async () => {
     // If addresses are provided directly (non-lazy mode), render them
     if (!props.lazyLoad && props.addresses?.length) {
         renderMarkers(props.addresses);
+    }
+
+    // If a selectedAddress was already passed on mount (e.g. Show page), render it now
+    if (!props.lazyLoad && props.selectedAddress?.lat && props.selectedAddress?.lng) {
+        const addr = props.selectedAddress;
+        map.setView([Number(addr.lat), Number(addr.lng)], 18);
+        const marker = L.marker([Number(addr.lat), Number(addr.lng)]);
+        marker.bindTooltip(
+            `<div style="direction: rtl; font-family: 'AK Rasmee', 'Noto Sans Thaana', sans-serif; margin-bottom: 2px;">${addr.name_dv}</div><div style="font-family: 'Inter', sans-serif; font-size: 11px; color: #999;">${addr.name}</div>`,
+            { direction: 'top', className: 'civis-tooltip' }
+        ).openTooltip();
+        markerGroup!.addLayer(marker);
     }
 });
 
@@ -111,6 +139,11 @@ function showTapIndicator(lat: number, lng: number, radius: number) {
         opacity: 0.3,
     }).addTo(map);
 }
+
+watch(isDark, (dark) => {
+    if (!map || !tileLayer) return;
+    tileLayer.setUrl(dark ? TILE_URLS.dark : TILE_URLS.light);
+});
 
 watch(() => props.selectedAddress, (addr) => {
     if (!map || !addr?.lat || !addr?.lng) return;

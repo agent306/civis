@@ -14,36 +14,38 @@
     font-display: swap;
 }
 
-@theme {
-    /* === True Dark Palette === */
-    --color-surface-base: #0C0C0C;
-    --color-surface-card: #121212;
-    --color-surface-elevated: #161616;
-    --color-surface-overlay: #1A1A1A;
-    --color-surface-input: #0A0A0A;
+@custom-variant dark (&:where(.dark, .dark *));
 
-    /* === Borders — sub-pixel precision === */
-    --color-border-default: #222222;
-    --color-border-subtle: #1A1A1A;
-    --color-border-emphasis: #333333;
-    --color-border-focus: #D4A574;
+@theme {
+    /* === Light Mode (Default) === */
+    --color-surface-base: #F5F3F0;
+    --color-surface-card: #FFFFFF;
+    --color-surface-elevated: #F0EDE8;
+    --color-surface-overlay: #E8E4DE;
+    --color-surface-input: #FFFFFF;
+
+    /* === Borders === */
+    --color-border-default: #D6D0C8;
+    --color-border-subtle: #E8E4DE;
+    --color-border-emphasis: #C0B8AE;
+    --color-border-focus: #B8885A;
 
     /* === Typography Ink === */
-    --color-ink-primary: #E8E8E8;
-    --color-ink-secondary: #999999;
-    --color-ink-tertiary: #666666;
-    --color-ink-muted: #3D3D3D;
+    --color-ink-primary: #1A1A1A;
+    --color-ink-secondary: #555555;
+    --color-ink-tertiary: #888888;
+    --color-ink-muted: #B8B0A5;
 
     /* === Accent & Semantic === */
-    --color-accent: #D4A574;
-    --color-accent-hover: #DFBA90;
-    --color-accent-muted: rgba(212, 165, 116, 0.12);
-    --color-destructive: #E05252;
-    --color-destructive-muted: rgba(224, 82, 82, 0.12);
-    --color-success: #52B788;
-    --color-success-muted: rgba(82, 183, 136, 0.12);
-    --color-warning: #E0A84C;
-    --color-warning-muted: rgba(224, 168, 76, 0.12);
+    --color-accent: #B8885A;
+    --color-accent-hover: #A67A4E;
+    --color-accent-muted: rgba(184, 136, 90, 0.10);
+    --color-destructive: #CC3D3D;
+    --color-destructive-muted: rgba(204, 61, 61, 0.08);
+    --color-success: #2D8F62;
+    --color-success-muted: rgba(45, 143, 98, 0.08);
+    --color-warning: #C48A30;
+    --color-warning-muted: rgba(196, 138, 48, 0.08);
 
     /* === Typography === */
     --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
@@ -54,6 +56,35 @@
     --ease-snappy: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+/* === Dark Mode Overrides === */
+.dark {
+    --color-surface-base: #0C0C0C;
+    --color-surface-card: #121212;
+    --color-surface-elevated: #161616;
+    --color-surface-overlay: #1A1A1A;
+    --color-surface-input: #0A0A0A;
+
+    --color-border-default: #222222;
+    --color-border-subtle: #1A1A1A;
+    --color-border-emphasis: #333333;
+    --color-border-focus: #D4A574;
+
+    --color-ink-primary: #E8E8E8;
+    --color-ink-secondary: #999999;
+    --color-ink-tertiary: #666666;
+    --color-ink-muted: #3D3D3D;
+
+    --color-accent: #D4A574;
+    --color-accent-hover: #DFBA90;
+    --color-accent-muted: rgba(212, 165, 116, 0.12);
+    --color-destructive: #E05252;
+    --color-destructive-muted: rgba(224, 82, 82, 0.12);
+    --color-success: #52B788;
+    --color-success-muted: rgba(82, 183, 136, 0.12);
+    --color-warning: #E0A84C;
+    --color-warning-muted: rgba(224, 168, 76, 0.12);
+}
+
 /* === Global Transitions === */
 * {
     transition-timing-function: var(--ease-snappy);
@@ -61,51 +92,59 @@
 
 /* === Leaflet Tooltip Override === */
 .civis-tooltip {
-    background: #161616 !important;
-    border: 1px solid #222222 !important;
-    color: #E8E8E8 !important;
+    background: var(--color-surface-elevated) !important;
+    border: 1px solid var(--color-border-default) !important;
+    color: var(--color-ink-primary) !important;
     border-radius: 4px !important;
     padding: 6px 10px !important;
     font-family: 'Inter', sans-serif !important;
     font-size: 12px !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15) !important;
+}
+
+.dark .civis-tooltip {
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5) !important;
 }
 
 .civis-tooltip::before {
-    border-top-color: #222222 !important;
+    border-top-color: var(--color-border-default) !important;
 }
 
 /* === ApexCharts Theme Overrides === */
 .apexcharts-tooltip {
-    background: #161616 !important;
-    border: 1px solid #222222 !important;
-    color: #E8E8E8 !important;
+    background: var(--color-surface-elevated) !important;
+    border: 1px solid var(--color-border-default) !important;
+    color: var(--color-ink-primary) !important;
     border-radius: 4px !important;
     font-family: 'Inter', sans-serif !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15) !important;
+}
+
+.dark .apexcharts-tooltip {
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5) !important;
 }
 
 .apexcharts-tooltip-title {
-    background: #1A1A1A !important;
-    border-bottom: 1px solid #222222 !important;
-    color: #999999 !important;
+    background: var(--color-surface-overlay) !important;
+    border-bottom: 1px solid var(--color-border-default) !important;
+    color: var(--color-ink-secondary) !important;
     font-family: 'Inter', sans-serif !important;
 }
 
 .apexcharts-xaxistooltip,
 .apexcharts-yaxistooltip {
-    background: #161616 !important;
-    border: 1px solid #222222 !important;
-    color: #E8E8E8 !important;
+    background: var(--color-surface-elevated) !important;
+    border: 1px solid var(--color-border-default) !important;
+    color: var(--color-ink-primary) !important;
 }
 
 .apexcharts-menu {
-    background: #161616 !important;
-    border: 1px solid #222222 !important;
+    background: var(--color-surface-elevated) !important;
+    border: 1px solid var(--color-border-default) !important;
 }
 
 .apexcharts-menu-item:hover {
-    background: #1A1A1A !important;
+    background: var(--color-surface-overlay) !important;
 }
 
 /* === Scrollbar === */
@@ -119,10 +158,25 @@
 }
 
 ::-webkit-scrollbar-thumb {
-    background: #222222;
+    background: var(--color-border-default);
     border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-    background: #333333;
+    background: var(--color-border-emphasis);
+}
+
+/* === Native form elements (select, date, etc.) === */
+select,
+input[type="date"],
+input[type="datetime-local"],
+input[type="time"] {
+    color-scheme: light;
+}
+
+.dark select,
+.dark input[type="date"],
+.dark input[type="datetime-local"],
+.dark input[type="time"] {
+    color-scheme: dark;
 }

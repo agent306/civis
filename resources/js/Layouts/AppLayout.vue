@@ -2,16 +2,19 @@
 import { usePage, Link, router } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 import { usePrivacyStore } from '@/stores/privacy';
+import { useThemeStore } from '@/stores/theme';
 import RoleSwitcher from '@/Components/RoleSwitcher.vue';
 import {
     Shield, ShieldOff, LogOut, Users, MapPin,
     Upload, Menu, X, LayoutDashboard,
     Footprints, Headphones, ClipboardCheck, ShieldCheck,
+    Sun, Moon, Monitor,
 } from 'lucide-vue-next';
 import type { PageProps, OperationalRole } from '@/types';
 
 const page = usePage<PageProps>();
 const privacy = usePrivacyStore();
+const theme = useThemeStore();
 const mobileMenuOpen = ref(false);
 
 const user = computed(() => page.props.auth.user);
@@ -104,9 +107,19 @@ function isActive(href: string): boolean {
                     </nav>
                 </div>
 
-                <!-- Right: Role Switcher + Privacy + User -->
+                <!-- Right: Role Switcher + Theme + Privacy + User -->
                 <div class="flex items-center gap-1.5">
                     <RoleSwitcher />
+
+                    <button
+                        @click="theme.cycle()"
+                        class="flex items-center justify-center p-1.5 rounded-[4px] text-ink-tertiary hover:text-ink-secondary hover:bg-surface-elevated transition-colors min-h-[32px] min-w-[32px]"
+                        :title="`Theme: ${theme.mode}`"
+                    >
+                        <Sun v-if="theme.mode === 'light'" class="w-3.5 h-3.5" />
+                        <Moon v-else-if="theme.mode === 'dark'" class="w-3.5 h-3.5" />
+                        <Monitor v-else class="w-3.5 h-3.5" />
+                    </button>
 
                     <button
                         @click="togglePrivacy"

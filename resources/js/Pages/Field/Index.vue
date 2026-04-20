@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, usePage } from '@inertiajs/vue3';
-import { ref, onMounted, onUnmounted } from 'vue';
+import { ref, watch, onMounted, onUnmounted } from 'vue';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import LeafletMap from '@/Components/LeafletMap.vue';
 import VoterInteractionModal from '@/Components/VoterInteractionModal.vue';
@@ -8,7 +8,7 @@ import { usePrivacyStore } from '@/stores/privacy';
 import { maskName, maskID, maskPhone } from '@/utils/masker';
 import {
     Building2, Users, ChevronRight, MapPin,
-    Loader2, X, Navigation, Crosshair,
+    Loader2, X, Navigation, Crosshair, Search,
 } from 'lucide-vue-next';
 import type { Address, Voter, PageProps, BuildingData } from '@/types';
 
@@ -28,6 +28,54 @@ const interactionOpen = ref(false);
 const userPosition = ref<{ lat: number; lng: number } | null>(null);
 const gpsTracking = ref(false);
 const addressCount = ref(0);
+
+const searchQuery = ref('');
+const searchResults = ref<Address[]>([]);
+const searchLoading = ref(false);
+const showSearch = ref(false);
+
+let searchTimeout: ReturnType<typeof setTimeout> | null = null;
+
+watch(searchQuery, (q) => {
+    if (searchTimeout) clearTimeout(searchTimeout);
+    if (!q || q.length < 2) {
+        searchResults.value = [];
+        return;
+    }
+    searchLoading.value = true;
+    searchTimeout = setTimeout(() => performAddressSearch(q), 300);
+});
+
+async function performAddressSearch(q: string) {
+    try {
+        const response = await fetch(
+            `/field/search-addresses?q=${encodeURIComponent(q)}`,
+            { headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' } }
+        );
+        if (response.ok) {
+            const data = await response.json();
+            searchResults.value = data.addresses;
+        }
+    } finally {
+        searchLoading.value = false;
+    }
+}
+
+async function onSearchSelect(address: Address) {
+    showSearch.value = false;
+    searchQuery.value = address.name;
+    searchResults.value = [];
+
+    mapRef.value?.clearMarkers();
+    mapRef.value?.setMarkers([address]);
+    addressCount.value = 1;
+
+    if (address.lat && address.lng) {
+        mapRef.value?.flyTo(Number(address.lat), Number(address.lng), 18);
+    }
+
+    await onBuildingTap(address);
+}
 
 let watchId: number | null = null;
 
@@ -146,7 +194,7 @@ function scanMyArea() {
 
     <div class="relative h-[calc(100vh-44px-32px)] -mx-4 -my-4 flex flex-col lg:flex-row">
         <!-- Map — takes full space, no markers loaded on mount -->
-        <div class="flex-1 relative">
+        <div class="flex-1 relative isolate">
             <LeafletMap
                 ref="mapRef"
                 :lazy-load="true"
@@ -154,8 +202,53 @@ function scanMyArea() {
                 @map-tap="onMapTap"
             />
 
+            <!-- Search bar -->
+            <div class="absolute inset-x-3 top-3 z-[1000]">
+                <div class="relative">
+                    <Search class="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-ink-tertiary pointer-events-none" />
+                    <Loader2
+                        v-if="searchLoading"
+                        class="absolute right-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-ink-tertiary animate-spin"
+                    />
+                    <input
+                        v-model="searchQuery"
+                        type="text"
+                        placeholder="Search addresses..."
+                        autocomplete="off"
+                        class="w-full bg-surface-card/95 border border-border-default backdrop-blur-sm
+                               rounded-[4px] pl-9 pr-9 py-2.5 text-[13px] text-ink-primary
+                               placeholder:text-ink-muted focus:outline-none focus:border-border-focus
+                               transition-colors shadow-lg"
+                        @focus="showSearch = true"
+                        @blur="showSearch = false"
+                    />
+                    <!-- Dropdown -->
+                    <div
+                        v-if="showSearch && searchResults.length > 0"
+                        class="absolute top-full left-0 right-0 mt-1 bg-surface-card border border-border-default
+                               rounded-[4px] shadow-2xl overflow-hidden"
+                    >
+                        <div
+                            v-for="addr in searchResults"
+                            :key="addr.id"
+                            @mousedown.prevent="onSearchSelect(addr)"
+                            class="flex items-center gap-3 px-3 py-2.5 border-b border-border-subtle last:border-0
+                                   hover:bg-surface-elevated transition-colors cursor-pointer min-h-[44px]"
+                        >
+                            <MapPin class="w-3.5 h-3.5 text-accent shrink-0" />
+                            <div class="flex-1 min-w-0">
+                                <p class="text-[13px] text-ink-primary truncate">{{ addr.name }}</p>
+                                <p class="text-[11px] text-ink-tertiary truncate">
+                                    {{ addr.road ?? addr.name_dv }}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <!-- GPS + Scan controls -->
-            <div class="absolute top-3 left-3 z-10 flex flex-col gap-2">
+            <div class="absolute top-[60px] left-3 z-[1000] flex flex-col gap-2">
                 <button
                     @click="goToMyLocation"
                     :disabled="!userPosition"
@@ -183,7 +276,7 @@ function scanMyArea() {
             <!-- Address count indicator -->
             <div
                 v-if="addressCount > 0"
-                class="absolute top-3 right-3 z-10 flex items-center gap-1.5 px-2.5 py-1.5 rounded-[4px]
+                class="absolute top-[60px] right-3 z-[1000] flex items-center gap-1.5 px-2.5 py-1.5 rounded-[4px]
                        bg-surface-card/90 border border-border-default backdrop-blur-sm"
             >
                 <Building2 class="w-3 h-3 text-accent" />
@@ -194,7 +287,7 @@ function scanMyArea() {
             <!-- Tap hint (when no addresses loaded) -->
             <div
                 v-if="addressCount === 0 && !loadingNearby"
-                class="absolute bottom-4 left-1/2 -translate-x-1/2 z-10 flex items-center gap-2
+                class="absolute bottom-4 left-1/2 -translate-x-1/2 z-[1000] flex items-center gap-2
                        px-4 py-2.5 rounded-[4px] bg-surface-card/90 border border-border-default backdrop-blur-sm"
             >
                 <MapPin class="w-3.5 h-3.5 text-accent" />
